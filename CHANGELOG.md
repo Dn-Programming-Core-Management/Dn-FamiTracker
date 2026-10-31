@@ -40,7 +40,13 @@ Last updated: 2026-12-08
 
 - Miscellaneous code documentation and minor cleanup (@eulyderg #417)
 - CSoundChip now reports the channel count and initial channel of the chip (@eulyderg #417)
+- Update Microsoft GSL to v4.2.2 (@Gumball2415 #434)
+- Update MSVC platform toolset to v145 (@Gumball2415 #434)
+- Build CC65 binaries with msbuild instead of MSYS2 (@Gumball2415 #434)
+- Update all workflow actions (@Gumball2415 #434 #411)
+- Refactor CC65 binary caching (@Gumball2415 #434)
 - Fix file and document links in GitHub Markdown docs (@Gumball2415 #435)
+
 
 
 ## Dn0.5.3 - 2026-05-25
