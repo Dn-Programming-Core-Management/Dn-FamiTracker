@@ -1,4 +1,4 @@
-# ![Dn-FamiTracker banner logotype](docs/dn_logo.svg)
+![Dn-FamiTracker banner logotype](docs/dn_logo.svg)
 
 Dn-FamiTracker is a fork of 0CC-FamiTracker that incorporates numerous fixes and
 features.
@@ -27,6 +27,16 @@ the nth derivative of the original FamiTracker program.
 - and more to come, see the
   [release page](https://github.com/Dn-Programming-Core-Management/Dn-FamiTracker/releases)
   and the [changelog](Dn-FamiTracker/CHANGELOG.md) for more info
+
+## Building, contributing and AI usage
+
+[![AI:R READ](https://img.shields.io/badge/AI-READ-grey?style=flat&logoSize=auto&labelColor=13171f)](https://0rwx.com)
+
+As of release Dn0.5.3, **no LLM-generated content** was committed in the development of Dn-FamiTracker, and especially in its lineage of program forks.
+
+We intend to move forward in this stead.
+
+For more details on how to build, compile, and contribute, see [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Downloads
 
@@ -57,10 +67,6 @@ The application is distributed under the
 version.
 
 For more details, view the [license](LICENSE.md).
-
-## Contributing
-
-[Contributing and compiling](CONTRIBUTING.md)
 
 ## Program lineage
 

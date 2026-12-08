@@ -1,10 +1,50 @@
 # Contribution Guide
 
-- Last updated: 2026-05-25
+- Last updated: 2026-12-08
+
+---
 
 Welcome! Thank you for contributing to Dn-FamiTracker. The following serves as a guide to those who want to get started.
 
----
+## LLM / AI Usage Policy
+
+[![AI:R READ](https://img.shields.io/badge/AI-READ-grey?style=flat&logoSize=auto&labelColor=13171f)](https://0rwx.com)
+
+D.P.C.M. does not tolerate the use of large language models (LLMs) or artificial "intelligence" (AI) to **create** or modify code, assets, or documentation.
+
+- **Do not** contribute LLM or AI-generated code to the project, whether copied or paraphrased.
+- **Do not** use LLMs or AI to generate commit messages, documentation, repository issues, or pull request descriptions, whether copied or paraphrased.
+
+Code analysis is however allowed, provided that **the contributor must be responsible** for thoroughly verifying any and every claim that the LLM / AI says about the codebase.
+
+As of release Dn0.5.3, **no LLM-generated content** was committed in the development of Dn-FamiTracker, and especially in its lineage of program forks.
+
+We intend to move forward in this stead.
+
+## License information
+
+- By contributing to Dn-FamiTracker, you agree to license your changes under the same [GNU General Public License v3](./LICENSE.md) license.
+- When *making changes* to a file, be sure to ***update the copyright year***:
+
+```
+Dn-FamiTracker - NES/Famicom sound tracker
+Copyright (C) 2020-<CURRENT_YEAR> D.P.C.M.
+FamiTracker Copyright (C) 2005-2020 Jonathan Liss
+0CC-FamiTracker Copyright (C) 2014-2018 HertzDevil
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see https://www.gnu.org/licenses/.
+```
 
 ## Dependencies and building
 
@@ -40,53 +80,32 @@ To edit and/or build the source, you may use Visual Studio 2022, or alternativel
 		- Windows 11 SDK (10.0.26100.0)
 - Alternatively, you can install the components mentioned via the [provided .vsconfig file](../Dn-FT_VS_Dependencies.vsconfig).
 
----
-
 ## Code guidelines and formatting
 
 - The code mostly follows Unix style (LF) line endings and TAB indentation format.
 	- Remove trailing whitespace whenever you edit nearby lines.
 - Document Dn-FamiTracker code behavior as much as possible whenever you are learning about them, this may be useful to other contributors.
 	- There is not much documentation regarding the FamiTracker source code, so you might need to do some code reading first before you implement or modify a component.
-- FamiTracker (and most of its forks) is an MFC application with project files made in Visual Studio. Dn-FamiTracker supports being built by Visual Studio and CMake, so if you have implemented a change, be sure to ***update the CMake files as required***.
-- If implementing a new feature that affects tracker behavior (such as effects, UI), please ***update documentation*** in Dn-help and other areas of the tracker.
-- If implementing a new feature that affects file formats (such as envelopes, new data format storage), ***please increment the respective file block version***.
-	- if this necessitates a new file block, please increment the module file version.
-- When making changes to a file, be sure to ***update the copyright year***:
+- Dn-FamiTracker supports being built by Visual Studio and CMake
+	- if you have implemented a change, be sure to ***update the CMake files as required***.
+- If implementing a new feature:
+	- that affects tracker behavior (such as effects, UI)
+		- please ***update documentation*** in Dn-help and other areas of the tracker.
+	- that affects file formats (such as envelopes, new data format storage)
+		- ***please increment the respective file block version***.
+		- if this necessitates a new module file block, please increment the module file version.
 
-```
-Dn-FamiTracker - NES/Famicom sound tracker
-Copyright (C) 2020-<CURRENT_YEAR> D.P.C.M.
-FamiTracker Copyright (C) 2005-2020 Jonathan Liss
-0CC-FamiTracker Copyright (C) 2014-2018 HertzDevil
-
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
-
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License
-along with this program. If not, see https://www.gnu.org/licenses/.
-```
-
----
-
-## Git guidelines
+## Git / GitHub guidelines
 
 - Write pull requests that passes CI builds and tests.
-- Make sure to adhere to the [pull request template](Dn-FamiTracker/.github/pull_request_template.md) message guidelines.
+- Adhere to the [commit and changelog format](Dn-FamiTracker/docs/commit_changelog_format).
+- Adhere to the [pull request template](Dn-FamiTracker/.github/pull_request_template.md) message guidelines.
 - Base your pull request on the `main` branch.
-- If a merge conflict happens due to not being updated in a long time, resolve merge conflicts and rebase your pull request to the latest compatible version of the `main` branch.
 - Be sure to update [Dn-help](https://github.com/Dn-Programming-Core-Management/Dn-help) on your pull request as needed.
 	- Create a corresponding pull request on Dn-help that links to your main pull request.
 	- Then once the PR in Dn-help is merged, update the submodule to point to the main branch
 
----
+D.P.C.M. reserves the right to refuse any contributions/pull requests, regardless of AI usage.
 
 ## File extension case sensitivity
 
@@ -96,12 +115,6 @@ along with this program. If not, see https://www.gnu.org/licenses/.
 	- If case sensitivity is left enabled, Visual Studio throws a lot of errors due to the way IntelliSense capitalizes paths internally.
 
 ---
-
-## For D.P.C.M. maintainers
-
-- ***Do not push directly to the `main` branch***.
-	- Sometimes, a `main` branch push is unavoidable when adding a patch fix, this is fine if it's only one or two commits.
-	- But as much as possible, push your changes to a branch first before writing a pull request.
 
 ### Branch categories
 
@@ -116,3 +129,9 @@ along with this program. If not, see https://www.gnu.org/licenses/.
 - Other branches may be made for more niche/specific modifications and fixes.
 - If your pull request touches two or more of these categories, it's fine but please keep it minimal.
 	- Otherwise, create a new branch.
+
+### For D.P.C.M. maintainers
+
+- ***Do not push directly to the `main` branch***.
+	- Sometimes, a `main` branch push is unavoidable when adding a patch fix, this is fine if it's only one or two commits.
+	- But as much as possible, push your changes to a branch first before writing a pull request.
