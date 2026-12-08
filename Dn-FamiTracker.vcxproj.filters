@@ -354,6 +354,9 @@
     <ClCompile Include="Source\InstrumentEditorN163Wave.cpp">
       <Filter>Source Files\Dialog Boxes\Instrument\Instrument panels</Filter>
     </ClCompile>
+    <ClCompile Include="Source\InstrumentEditorF4A.cpp">
+      <Filter>Source Files\Dialog Boxes\Instrument\Instrument panels</Filter>
+    </ClCompile>
     <ClCompile Include="Source\InstrumentEditorVRC7.cpp">
       <Filter>Source Files\Dialog Boxes\Instrument\Instrument panels</Filter>
     </ClCompile>
@@ -945,6 +948,9 @@
       <Filter>Header Files\Dialog Boxes Headers\Instrument Headers\Instrument dialog</Filter>
     </ClInclude>
     <ClInclude Include="Source\InstrumentEditorN163Wave.h">
+      <Filter>Header Files\Dialog Boxes Headers\Instrument Headers\Instrument dialog</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\InstrumentEditorF4A.h">
       <Filter>Header Files\Dialog Boxes Headers\Instrument Headers\Instrument dialog</Filter>
     </ClInclude>
     <ClInclude Include="Source\InstrumentEditorVRC7.h">

@@ -1865,7 +1865,7 @@ void CFamiTrackerDoc::ReadBlock_Parameters(CDocumentFile *pDocFile, const int Ve
 		m_iSpeedSplitPoint = OLD_SPEED_SPLIT_POINT;
 	}
 
-	AssertRange<MODULE_ERROR_STRICT>(m_iExpansionChip, 0, 0x3F, "Expansion chip flag");
+	AssertRange<MODULE_ERROR_STRICT>(m_iExpansionChip, 0, 0x7F, "Expansion chip flag");
 
 	if (Version == 8) {		// // // 050B 2015
 		m_iDetuneSemitone = pDocFile->GetBlockChar();
@@ -2901,7 +2901,7 @@ bool CFamiTrackerDoc::ImportInstruments(CFamiTrackerDoc *pImported, int *pInstTa
 					}
 				}
 				break;
-			case INST_FDS: case INST_VRC7:		// // //
+			case INST_FDS: case INST_VRC7: case INST_F4A:		// // //
 				// no operations
 				break;
 			default:
@@ -4409,6 +4409,7 @@ int CFamiTrackerDoc::GetChannelPosition(int Channel, unsigned char Chip)		// // 
 	// TODO: use information from the current channel map instead
 	unsigned int pos = Channel;
 	if (pos == CHANID_MMC5_VOICE) return -1;
+	if (pos == CHANID_F4A && !(Chip & SNDCHIP_F4A)) return -1;		// F4A is the last channel
 
 	if (!(Chip & SNDCHIP_S5B)) {
 		if (pos > CHANID_S5B_CH3) pos -= 3;

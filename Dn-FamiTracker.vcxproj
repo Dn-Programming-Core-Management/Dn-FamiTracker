@@ -622,6 +622,7 @@
     <ClCompile Include="Source\InstrumentEditorFDS.cpp" />
     <ClCompile Include="Source\InstrumentEditorFDSEnvelope.cpp" />
     <ClCompile Include="Source\InstrumentEditorN163Wave.cpp" />
+    <ClCompile Include="Source\InstrumentEditorF4A.cpp" />
     <ClCompile Include="Source\InstrumentEditorVRC7.cpp" />
     <ClCompile Include="Source\InstrumentEditPanel.cpp" />
     <ClCompile Include="Source\CreateWaveDlg.cpp" />
@@ -917,6 +918,7 @@
     <ClInclude Include="Source\InstrumentEditorFDS.h" />
     <ClInclude Include="Source\InstrumentEditorFDSEnvelope.h" />
     <ClInclude Include="Source\InstrumentEditorN163Wave.h" />
+    <ClInclude Include="Source\InstrumentEditorF4A.h" />
     <ClInclude Include="Source\InstrumentEditorVRC7.h" />
     <ClInclude Include="Source\InstrumentEditPanel.h" />
     <ClInclude Include="Source\VisualizerWnd.h" />

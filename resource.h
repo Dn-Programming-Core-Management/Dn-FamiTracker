@@ -158,6 +158,7 @@
 #define IDD_EXPORT                      218
 #define IDI_INST_VRC7                   225
 #define IDD_INSTRUMENT_VRC7             226
+#define IDD_INSTRUMENT_F4A              378
 #define IDD_CREATEWAV                   232
 #define IDD_WAVE_PROGRESS               233
 #define IDD_MAINBAR                     235
@@ -500,6 +501,12 @@
 #define IDC_EXPANSION_FDS               1333
 #define IDC_EXPANSION_MMC5              1334
 #define IDC_EXPANSION_S5B               1335
+#define IDC_EXPANSION_F4A               1603
+#define IDC_F4A_LOAD                    1604
+#define IDC_F4A_FILE_INFO               1605
+#define IDC_F4A_SAMPLE                  1606
+#define IDC_F4A_DELTAN                  1607
+#define IDC_F4A_PAN                     1608
 #define IDC_EXPANSION_N163              1336
 #define IDC_BUTTON_GROOVE               1337
 #define IDC_BUTTON_FIXTEMPO             1338
@@ -895,6 +902,7 @@
 #define ID_INSTRUMENT_ADD_S5B           36868
 #define ID_INSTRUMENT_ADD_VRC6          36869
 #define ID_INSTRUMENT_ADD_VRC7          36870
+#define ID_INSTRUMENT_ADD_F4A           36871
 #define ID_INDICATOR_CHIP               53248
 #define ID_INDICATOR_INSTRUMENT         53249
 #define ID_INDICATOR_OCTAVE             53250
@@ -912,7 +920,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        380
 #define _APS_NEXT_COMMAND_VALUE         33215
-#define _APS_NEXT_CONTROL_VALUE         1543
+#define _APS_NEXT_CONTROL_VALUE         1609
 #define _APS_NEXT_SYMED_VALUE           179
 #endif
 #endif

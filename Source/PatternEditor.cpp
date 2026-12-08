@@ -4283,6 +4283,7 @@ void CPatternEditor::GetSelectionAsPPMCK(CString &str) const		// // //
 		case SNDCHIP_MMC5: Type += 'a' - CHANID_MMC5_SQUARE1; break;
 		case SNDCHIP_N163: Type += 'P' - CHANID_N163_CH1; break;
 		case SNDCHIP_S5B:  Type += 'X' - CHANID_S5B_CH1; break;
+		case SNDCHIP_F4A:  Type += 'c' - CHANID_F4A; break;
 		}
 		str.AppendFormat(_T("%c\t"), Type);
 

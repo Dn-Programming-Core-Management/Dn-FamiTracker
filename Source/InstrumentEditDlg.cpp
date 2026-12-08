@@ -37,6 +37,8 @@
 #include "InstrumentEditDlg.h"
 #include "InstrumentEditorDPCM.h"
 #include "InstrumentEditorVRC7.h"
+#include "InstrumentEditorF4A.h"
+#include "InstrumentF4A.h"
 #include "InstrumentEditorFDS.h"
 #include "InstrumentEditorFDSEnvelope.h"
 #include "InstrumentEditorN163Wave.h"
@@ -56,7 +58,8 @@ const TCHAR *CInstrumentEditDlg::CHIP_NAMES[] = {
 	_T("VRC7"), 
 	_T("FDS"), 
 	_T("Namco"), 
-	_T("Sunsoft")
+	_T("Sunsoft"),
+	_T("F4A")
 };
 
 // CInstrumentEditDlg dialog
@@ -211,6 +214,9 @@ void CInstrumentEditDlg::SetCurrentInstrument(int Index, bool Focus)
 				break;
 			case INST_S5B:
 				InsertPane(new CInstrumentEditorSeq(NULL, _T("Sunsoft 5B"), CInstrumentS5B::SEQUENCE_NAME, 15, 255, INST_S5B), true);
+				break;
+			case INST_F4A:
+				InsertPane(new CInstrumentEditorF4A(), true);
 				break;
 		}
 
@@ -374,6 +380,7 @@ void CInstrumentEditDlg::SwitchOnNote(int x, int y)
 		case INST_FDS:  First = CHANID_FDS; break;
 		case INST_VRC7: First = CHANID_VRC7_CH1; break;
 		case INST_S5B:  First = CHANID_S5B_CH1; break;
+		case INST_F4A:  First = CHANID_F4A; break;
 		}
 		int Index = pDoc->GetChannelIndex(First);
 		if (Index != -1 && pDoc->GetChipType(Index) != pDoc->GetChipType(Channel))

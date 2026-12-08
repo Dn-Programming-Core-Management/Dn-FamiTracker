@@ -2440,6 +2440,8 @@ void CFamiTrackerView::UpdateNoteQueues()		// // //
 		}
 		if (pDoc->ExpansionEnabled(SNDCHIP_S5B))
 			m_pNoteQueue->AddMap({CHANID_S5B_CH1, CHANID_S5B_CH2, CHANID_S5B_CH3});
+		if (pDoc->ExpansionEnabled(SNDCHIP_F4A))
+			m_pNoteQueue->AddMap({CHANID_F4A});
 	}
 
 //	for (int i = 0; i < Channels; ++i)
@@ -3733,7 +3735,7 @@ void CFamiTrackerView::OnTrackerRecordToInst()		// // //
 	int Chip = pDoc->GetChipType(m_iMenuChannel);
 	m_iMenuChannel = -1;
 
-	if (Channel == CHANID_DPCM || Chip == SNDCHIP_VRC7) {
+	if (Channel == CHANID_DPCM || Chip == SNDCHIP_VRC7 || Chip == SNDCHIP_F4A) {
 		AfxMessageBox(IDS_DUMP_NOT_SUPPORTED, MB_ICONERROR); return;
 	}
 	if (pDoc->GetInstrumentCount() >= MAX_INSTRUMENTS) {

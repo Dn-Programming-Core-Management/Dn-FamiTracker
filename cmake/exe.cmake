@@ -350,6 +350,8 @@ add_executable(${exe}
         Source/InstrumentEditorN163Wave.h
         Source/InstrumentEditorSeq.cpp
         Source/InstrumentEditorSeq.h
+        Source/InstrumentEditorF4A.cpp
+        Source/InstrumentEditorF4A.h
         Source/InstrumentEditorVRC7.cpp
         Source/InstrumentEditorVRC7.h
         Source/InstrumentEditPanel.cpp

@@ -164,6 +164,8 @@ bool CTrackerChannel::IsInstrumentCompatible(int Instrument, inst_type_t Type) c
 			}
 		case SNDCHIP_VRC7:
 			return Type == INST_VRC7;
+		case SNDCHIP_F4A:
+			return Type == INST_F4A;
 	}
 
 	return false;

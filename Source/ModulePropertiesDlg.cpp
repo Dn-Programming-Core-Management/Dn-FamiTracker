@@ -76,6 +76,7 @@ BEGIN_MESSAGE_MAP(CModulePropertiesDlg, CDialog)
 	ON_BN_CLICKED(IDC_EXPANSION_FDS, OnBnClickedExpansionFDS)
 	ON_BN_CLICKED(IDC_EXPANSION_MMC5, OnBnClickedExpansionMMC5)
 	ON_BN_CLICKED(IDC_EXPANSION_S5B, OnBnClickedExpansionS5B)
+	ON_BN_CLICKED(IDC_EXPANSION_F4A, OnBnClickedExpansionF4A)
 	ON_BN_CLICKED(IDC_EXPANSION_N163, OnBnClickedExpansionN163)
 	ON_WM_VSCROLL()
 	ON_EN_CHANGE(IDC_APU1_OFFSET_EDIT, &CModulePropertiesDlg::OnEnChangeApu1OffsetEdit)
@@ -270,6 +271,7 @@ BOOL CModulePropertiesDlg::OnInitDialog()
 	((CButton*)GetDlgItem(IDC_EXPANSION_MMC5))->SetCheck((m_iExpansions & SNDCHIP_MMC5) != 0);
 	((CButton*)GetDlgItem(IDC_EXPANSION_N163))->SetCheck((m_iExpansions & SNDCHIP_N163) != 0);
 	((CButton*)GetDlgItem(IDC_EXPANSION_S5B))->SetCheck((m_iExpansions & SNDCHIP_S5B) != 0);
+	((CButton*)GetDlgItem(IDC_EXPANSION_F4A))->SetCheck((m_iExpansions & SNDCHIP_F4A) != 0);
 
 	// N163 channel count UI
 	m_cChannelsLabel.SubclassDlgItem(IDC_CHANNELS_NR, this);
@@ -352,7 +354,7 @@ void CModulePropertiesDlg::OnBnClickedOk()
 	{
 		CString str;
 		unsigned int Gone = m_pDocument->GetExpansionChip() & ~m_iExpansions;
-		for (int i = 0; i < 6; i++) {
+		for (int i = 0; i < 7; i++) {
 			if (Gone & (1 << i)) switch (i) {
 			case 0: str += _T("VRC6 "); break;
 			case 1: str += _T("VRC7 "); break;
@@ -360,6 +362,7 @@ void CModulePropertiesDlg::OnBnClickedOk()
 			case 3: str += _T("MMC5 "); break;
 			case 4: str += _T("N163 "); break;
 			case 5: str += _T("5B ");   break;
+			case 6: str += _T("F4A ");  break;
 			}
 			if (i == 4 && m_pDocument->ExpansionEnabled(SNDCHIP_N163)
 				&& (m_iExpansions & SNDCHIP_N163) && m_iN163Channels < m_pDocument->GetNamcoChannels()) {
@@ -664,6 +667,7 @@ void CModulePropertiesDlg::OnBnClickedSongImport()
 	((CButton*)GetDlgItem(IDC_EXPANSION_MMC5))->SetCheck((m_iExpansions & SNDCHIP_MMC5) != 0);
 	((CButton*)GetDlgItem(IDC_EXPANSION_N163))->SetCheck((m_iExpansions & SNDCHIP_N163) != 0);
 	((CButton*)GetDlgItem(IDC_EXPANSION_S5B))->SetCheck((m_iExpansions & SNDCHIP_S5B) != 0);
+	((CButton*)GetDlgItem(IDC_EXPANSION_F4A))->SetCheck((m_iExpansions & SNDCHIP_F4A) != 0);
 
 
 	for (int i = 0; i < 8; i++)
@@ -789,6 +793,16 @@ void CModulePropertiesDlg::OnBnClickedExpansionS5B()
 		m_iExpansions &= ~SNDCHIP_S5B;		// // //
 
 	updateDeviceMixOffsetUI(7);
+}
+
+void CModulePropertiesDlg::OnBnClickedExpansionF4A()
+{
+	CButton *pCheckBox = (CButton*)GetDlgItem(IDC_EXPANSION_F4A);
+
+	if (pCheckBox->GetCheck() == BST_CHECKED)
+		m_iExpansions |= SNDCHIP_F4A;
+	else
+		m_iExpansions &= ~SNDCHIP_F4A;
 }
 
 void CModulePropertiesDlg::OnBnClickedExpansionN163()
