@@ -10,7 +10,7 @@ Welcome! Thank you for contributing to Dn-FamiTracker. The following serves as a
 
 [![AI:R READ](https://img.shields.io/badge/AI-READ-grey?style=flat&logoSize=auto&labelColor=13171f)](https://0rwx.com)
 
-D.P.C.M. does not tolerate the use of large language models (LLMs) or artificial "intelligence" (AI) to **create** or modify code, assets, or documentation.
+D.P.C.M. does not tolerate the use of large language models (LLMs) or artificial "intelligence" (AI) to **create** or **modify** code, assets, or documentation.
 
 - **Do not** contribute LLM or AI-generated code to the project, whether copied or paraphrased.
 - **Do not** use LLMs or AI to generate commit messages, documentation, repository issues, or pull request descriptions, whether copied or paraphrased.
@@ -23,7 +23,7 @@ We intend to move forward in this stead.
 
 ## License information
 
-- By contributing to Dn-FamiTracker, you agree to license your changes under the same [GNU General Public License v3](./LICENSE.md) license.
+- By contributing to Dn-FamiTracker, you agree to license your changes under the same [GNU General Public License v3](LICENSE.md) license.
 - When *making changes* to a file, be sure to ***update the copyright year***:
 
 ```
@@ -78,7 +78,7 @@ To edit and/or build the source, you may use Visual Studio 2022, or alternativel
 		- C++ ATL for latest v143 build tools (x86 & x64)
 		- C++ MFC for latest v143 build tools (x86 & x64)
 		- Windows 11 SDK (10.0.26100.0)
-- Alternatively, you can install the components mentioned via the [provided .vsconfig file](../Dn-FT_VS_Dependencies.vsconfig).
+- Alternatively, you can install the components mentioned via the [provided .vsconfig file](Dn-FT_VS_Dependencies.vsconfig).
 
 ## Code guidelines and formatting
 
@@ -98,8 +98,8 @@ To edit and/or build the source, you may use Visual Studio 2022, or alternativel
 ## Git / GitHub guidelines
 
 - Write pull requests that passes CI builds and tests.
-- Adhere to the [commit and changelog format](Dn-FamiTracker/docs/commit_changelog_format).
-- Adhere to the [pull request template](Dn-FamiTracker/.github/pull_request_template.md) message guidelines.
+- Adhere to the [commit and changelog format](docs/commit_changelog_format.md).
+- Adhere to the [pull request template](.github/pull_request_template.md) message guidelines.
 - Base your pull request on the `main` branch.
 - Be sure to update [Dn-help](https://github.com/Dn-Programming-Core-Management/Dn-help) on your pull request as needed.
 	- Create a corresponding pull request on Dn-help that links to your main pull request.
