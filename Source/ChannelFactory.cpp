@@ -30,6 +30,7 @@
 #include "ChannelsMMC5.h"
 #include "ChannelsN163.h"
 #include "ChannelsS5B.h"
+#include "ChannelsF4A.h"
 
 // // // Default implementation for channel factory
 
@@ -77,4 +78,6 @@ CChannelFactory::CChannelFactory() : CFactory()
 	m_pMakeFunc[CHANID_S5B_CH1] = Func;
 	m_pMakeFunc[CHANID_S5B_CH2] = Func;
 	m_pMakeFunc[CHANID_S5B_CH3] = Func;
+
+	AddProduct<CChannelHandlerF4A>(CHANID_F4A);
 }

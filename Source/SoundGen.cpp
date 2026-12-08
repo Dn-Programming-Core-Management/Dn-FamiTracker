@@ -381,6 +381,9 @@ void CSoundGen::CreateChannels()
 	AssignChannel(new CTrackerChannel(_T("5B Square 1"), _T("5B1"), SNDCHIP_S5B, CHANID_S5B_CH1));
 	AssignChannel(new CTrackerChannel(_T("5B Square 2"), _T("5B2"), SNDCHIP_S5B, CHANID_S5B_CH2));
 	AssignChannel(new CTrackerChannel(_T("5B Square 3"), _T("5B3"), SNDCHIP_S5B, CHANID_S5B_CH3));
+
+	// F4A (Famicom 4bit ADPCM)
+	AssignChannel(new CTrackerChannel(_T("F4A ADPCM"), _T("F4A"), SNDCHIP_F4A, CHANID_F4A));
 }
 
 void CSoundGen::AssignChannel(CTrackerChannel *pTrackerChannel)		// // //

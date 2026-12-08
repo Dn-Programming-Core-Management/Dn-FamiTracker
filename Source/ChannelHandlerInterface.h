@@ -20,6 +20,8 @@
 
 #pragma once
 
+#include <memory>
+
 
 /*!
 	\brief A pure virtual interface for channel handlers.
@@ -87,4 +89,11 @@ class CChannelHandlerInterfaceS5B
 {
 public:
 	virtual void	SetNoiseFreq(int) = 0;
+};
+
+class CInstrumentF4A;
+class CChannelHandlerInterfaceF4A
+{
+public:
+	virtual void	SetF4AInstrument(std::shared_ptr<const CInstrumentF4A>) = 0;
 };

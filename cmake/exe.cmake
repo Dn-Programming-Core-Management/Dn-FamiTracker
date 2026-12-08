@@ -216,6 +216,8 @@ add_executable(${exe}
         Source/ChannelsN163.h
         Source/ChannelsS5B.cpp
         Source/ChannelsS5B.h
+        Source/ChannelsF4A.cpp
+        Source/ChannelsF4A.h
         Source/ChannelState.cpp
         Source/ChannelState.h
         Source/ChannelsVRC6.cpp
@@ -330,6 +332,8 @@ add_executable(${exe}
         Source/InstHandlerDPCM.h
         Source/InstHandlerVRC7.cpp
         Source/InstHandlerVRC7.h
+        Source/InstHandlerF4A.cpp
+        Source/InstHandlerF4A.h
         Source/Instrument.cpp
         Source/Instrument.h
         Source/Instrument2A03.cpp
@@ -366,6 +370,8 @@ add_executable(${exe}
         Source/InstrumentRecorder.h
         Source/InstrumentS5B.cpp
         Source/InstrumentS5B.h
+        Source/InstrumentF4A.cpp
+        Source/InstrumentF4A.h
         Source/InstrumentVRC6.cpp
         Source/InstrumentVRC6.h
         Source/InstrumentVRC7.cpp

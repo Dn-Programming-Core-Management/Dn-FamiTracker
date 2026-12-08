@@ -561,6 +561,7 @@
     <ClCompile Include="Source\GrooveDlg.cpp" />
     <ClCompile Include="Source\InstHandlerDPCM.cpp" />
     <ClCompile Include="Source\InstHandlerVRC7.cpp" />
+    <ClCompile Include="Source\InstHandlerF4A.cpp" />
     <ClCompile Include="Source\InstrumentEditorSeq.cpp" />
     <ClCompile Include="Source\InstrumentFactory.cpp" />
     <ClCompile Include="Source\InstrumentManager.cpp" />
@@ -647,6 +648,7 @@
     <ClCompile Include="Source\InstrumentFDS.cpp" />
     <ClCompile Include="Source\InstrumentN163.cpp" />
     <ClCompile Include="Source\InstrumentS5B.cpp" />
+    <ClCompile Include="Source\InstrumentF4A.cpp" />
     <ClCompile Include="Source\InstrumentVRC6.cpp" />
     <ClCompile Include="Source\InstrumentVRC7.cpp" />
     <ClCompile Include="Source\VisualizerWnd.cpp" />
@@ -670,6 +672,7 @@
     <ClCompile Include="Source\ChannelsMMC5.cpp" />
     <ClCompile Include="Source\ChannelsN163.cpp" />
     <ClCompile Include="Source\ChannelsS5B.cpp" />
+    <ClCompile Include="Source\ChannelsF4A.cpp" />
     <ClCompile Include="Source\ChannelsVRC6.cpp" />
     <ClCompile Include="Source\ChannelsVRC7.cpp" />
     <ClCompile Include="Source\SoundInterface.cpp" />
@@ -767,6 +770,7 @@
     <ClInclude Include="Source\InstHandler.h" />
     <ClInclude Include="Source\InstHandlerDPCM.h" />
     <ClInclude Include="Source\InstHandlerVRC7.h" />
+    <ClInclude Include="Source\InstHandlerF4A.h" />
     <ClInclude Include="Source\Instrument2A03.h" />
     <ClInclude Include="Source\InstrumentEditorSeq.h" />
     <ClInclude Include="Source\InstrumentFactory.h" />
@@ -776,6 +780,7 @@
     <ClInclude Include="Source\InstrumentN163.h" />
     <ClInclude Include="Source\InstrumentRecorder.h" />
     <ClInclude Include="Source\InstrumentS5B.h" />
+    <ClInclude Include="Source\InstrumentF4A.h" />
     <ClInclude Include="Source\InstrumentVRC6.h" />
     <ClInclude Include="Source\InstrumentVRC7.h" />
     <ClInclude Include="Source\ModuleException.h" />
@@ -875,6 +880,7 @@
     <ClInclude Include="Source\ChannelsMMC5.h" />
     <ClInclude Include="Source\ChannelsN163.h" />
     <ClInclude Include="Source\ChannelsS5B.h" />
+    <ClInclude Include="Source\ChannelsF4A.h" />
     <ClInclude Include="Source\ChannelsVRC6.h" />
     <ClInclude Include="Source\ChannelsVRC7.h" />
     <ClInclude Include="Source\SoundInterface.h" />

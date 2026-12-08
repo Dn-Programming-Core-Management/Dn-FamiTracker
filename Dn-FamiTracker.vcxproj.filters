@@ -423,6 +423,9 @@
     <ClCompile Include="Source\InstrumentS5B.cpp">
       <Filter>Source Files\Document Data Types\Instruments</Filter>
     </ClCompile>
+    <ClCompile Include="Source\InstrumentF4A.cpp">
+      <Filter>Source Files\Document Data Types\Instruments</Filter>
+    </ClCompile>
     <ClCompile Include="Source\InstrumentVRC6.cpp">
       <Filter>Source Files\Document Data Types\Instruments</Filter>
     </ClCompile>
@@ -490,6 +493,9 @@
       <Filter>Source Files\Sound Driver\Channels</Filter>
     </ClCompile>
     <ClCompile Include="Source\ChannelsS5B.cpp">
+      <Filter>Source Files\Sound Driver\Channels</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\ChannelsF4A.cpp">
       <Filter>Source Files\Sound Driver\Channels</Filter>
     </ClCompile>
     <ClCompile Include="Source\ChannelsVRC6.cpp">
@@ -583,6 +589,9 @@
       <Filter>Source Files\Sound Driver\Instruments</Filter>
     </ClCompile>
     <ClCompile Include="Source\InstHandlerVRC7.cpp">
+      <Filter>Source Files\Sound Driver\Instruments</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\InstHandlerF4A.cpp">
       <Filter>Source Files\Sound Driver\Instruments</Filter>
     </ClCompile>
     <ClCompile Include="Source\SeqInstHandlerFDS.cpp">
@@ -831,6 +840,9 @@
       <Filter>Header Files\Sound Driver Headers\Channels Headers</Filter>
     </ClInclude>
     <ClInclude Include="Source\ChannelsS5B.h">
+      <Filter>Header Files\Sound Driver Headers\Channels Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ChannelsF4A.h">
       <Filter>Header Files\Sound Driver Headers\Channels Headers</Filter>
     </ClInclude>
     <ClInclude Include="Source\ChannelsVRC6.h">
@@ -1100,6 +1112,9 @@
     <ClInclude Include="Source\InstHandlerVRC7.h">
       <Filter>Header Files\Sound Driver Headers\Instruments Headers</Filter>
     </ClInclude>
+    <ClInclude Include="Source\InstHandlerF4A.h">
+      <Filter>Header Files\Sound Driver Headers\Instruments Headers</Filter>
+    </ClInclude>
     <ClInclude Include="Source\ChannelHandlerInterface.h">
       <Filter>Header Files\Sound Driver Headers\Channels Headers</Filter>
     </ClInclude>
@@ -1158,6 +1173,9 @@
       <Filter>Header Files\Document Data Type Headers\Instrument Headers</Filter>
     </ClInclude>
     <ClInclude Include="Source\InstrumentS5B.h">
+      <Filter>Header Files\Document Data Type Headers\Instrument Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\InstrumentF4A.h">
       <Filter>Header Files\Document Data Type Headers\Instrument Headers</Filter>
     </ClInclude>
     <ClInclude Include="Source\InstrumentVRC6.h">
