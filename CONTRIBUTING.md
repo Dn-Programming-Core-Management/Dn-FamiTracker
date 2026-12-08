@@ -15,7 +15,9 @@ D.P.C.M. does not tolerate the use of large language models (LLMs) or artificial
 - **Do not** contribute LLM or AI-generated code to the project, whether copied or paraphrased.
 - **Do not** use LLMs or AI to generate commit messages, documentation, repository issues, or pull request descriptions, whether copied or paraphrased.
 
-Code analysis is however allowed, provided that **the contributor must be responsible** for thoroughly verifying any and every claim that the LLM / AI says about the codebase.
+Code analysis is however allowed, provided that **the contributor must be responsible** for thoroughly verifying any and every claim that the LLM says about the codebase. The contributor must write their own code and understand what it does, and how it behaves!
+
+This policy does not cover the libraries and dependencies that Dn-FamiTracker uses, as it would be unreasonable to vet every single external library that integrates AI-generated content into its codebase. It is much appreciated that any new library or utility integrated into Dn-FamiTracker minimizes or outright does not contain any AI-generated content.
 
 As of release Dn0.5.3, **no LLM-generated content** was committed in the development of Dn-FamiTracker, and especially in its lineage of program forks.
 
