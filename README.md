@@ -26,7 +26,7 @@ the nth derivative of the original FamiTracker program.
   [Dn-help](https://github.com/Dn-Programming-Core-Management/Dn-help)
 - and more to come, see the
   [release page](https://github.com/Dn-Programming-Core-Management/Dn-FamiTracker/releases)
-  and the [changelog](Dn-FamiTracker/CHANGELOG.md) for more info
+  and the [changelog](CHANGELOG.md) for more info
 
 ## Building, contributing and AI usage
 
