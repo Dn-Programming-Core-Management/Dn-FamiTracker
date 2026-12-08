@@ -47,6 +47,8 @@ public:
 	int		GetEntryCount() const;
 	bool	GetEntry(int Index, unsigned int &Start, unsigned int &End) const;		// 32-byte units, End inclusive
 	unsigned int GetDefaultDeltaN() const;		// from the PVI header
+	const unsigned char *GetPviData() const;		// the whole PVI file
+	size_t	GetPviSize() const;
 	const unsigned char *GetSampleData() const;		// the window that starts at the data offset
 	size_t	GetSampleDataSize() const;
 

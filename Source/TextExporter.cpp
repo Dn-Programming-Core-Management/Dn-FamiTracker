@@ -35,6 +35,9 @@
 #include "InstrumentFDS.h"
 #include "InstrumentN163.h"
 #include "InstrumentVRC7.h"
+#include "InstrumentF4A.h"
+#include <map>
+#include <vector>
 #include "InstrumentFactory.h"
 
 #define DEBUG_OUT(...) { CString s__; s__.Format(__VA_ARGS__); OutputDebugString(s__); }
@@ -52,7 +55,7 @@ enum
 	// PARAMS block
 	CT_MACHINE,			// uint (0=NTSC, 1=PAL)
 	CT_FRAMERATE,		// uint (0=default)
-	CT_EXPANSION,		// uint (0=none, 1=VRC6, 2=VRC7, 4=FDS, 8=MMC5, 16=N163, 32=S5B)
+	CT_EXPANSION,		// uint (0=none, 1=VRC6, 2=VRC7, 4=FDS, 8=MMC5, 16=N163, 32=S5B, 64=F4A)
 	CT_VIBRATO,			// uint (0=old, 1=new)
 	CT_SPLIT,			// uint (32=default)
 	// // // 050B
@@ -80,12 +83,14 @@ enum
 	CT_INSTFDS,			// uint (index) int (mod enable) int (m speed) int (m depth) int (m delay) string (name)
 	CT_INSTN163,		// uint (index) int int int int int uint (w size) uint (w pos) uint (w count) string (name)
 	CT_INSTS5B,			// uint (index) int int int int int  string (name)
+	CT_INSTF4A,			// uint (index) int (sample) uint (Delta-N, 0 = PVI default) int (pan 0-3) uint (PVI size) string (name)
 
 	CT_KEYDPCM,			// uint (inst) uint (oct) uint (note) uint (sample) uint (pitch) uint (loop) uint (loop_point)
 	CT_FDSWAVE,			// uint (inst) : uint_list x 64
 	CT_FDSMOD,			// uint (inst) : uint_list x 32
 	CT_FDSMACRO,		// uint (inst) uint (type) int (loop) int (release) int (setting) : int_list
 	CT_N163WAVE,		// uint (inst) uint (wave) : uint_list
+	CT_F4APVI,			// uint (inst) : hex_list (a part of the PVI file, lines are appended in order)
 	// HEADER block
 	CT_TRACK,			// uint (pat length) uint (speed) uint (tempo) string (name)
 	CT_COLUMNS,			// : uint_list (effect columns)
@@ -148,12 +153,14 @@ static const TCHAR* CT[CT_COUNT] =
 	_T("INSTFDS"),
 	_T("INSTN163"),
 	_T("INSTS5B"),
+	_T("INSTF4A"),
 
 	_T("KEYDPCM"),
 	_T("FDSWAVE"),
 	_T("FDSMOD"),
 	_T("FDSMACRO"),
 	_T("N163WAVE"),
+	_T("F4APVI"),
 	// HEADER block
 	_T("TRACK"),
 	_T("COLUMNS"),
@@ -699,6 +706,7 @@ const CString& CTextExport::ImportFile(LPCTSTR FileName, CFamiTrackerDoc *pDoc)
 	int N163count = -1;		// // //
 	bool UseGroove[MAX_TRACKS] = {};		// // //
 	int BookmarkCount = 0;		// !! !!
+	std::map<int, std::vector<unsigned char>> f4a_pvi;		// PVI data of the F4A instruments, collected line by line
 
 	std::string jsonparse;
 
@@ -941,6 +949,48 @@ const CString& CTextExport::ImportFile(LPCTSTR FileName, CFamiTrackerDoc *pDoc)
 					}
 					seqInst->SetName(Charify(t.ReadToken()));
 					CHECK(t.ReadEOL(&sResult));
+				}
+				break;
+			case CT_INSTF4A:
+				{
+					int inst, sample, delta, pan, size;
+					CHECK(t.ReadInt(inst,0,MAX_INSTRUMENTS-1,&sResult));
+					CHECK(t.ReadInt(sample,0,CInstrumentF4A::MAX_SAMPLES-1,&sResult));
+					CHECK(t.ReadInt(delta,0,0xFFFF,&sResult));
+					CHECK(t.ReadInt(pan,0,3,&sResult));
+					CHECK(t.ReadInt(size,0,static_cast<int>(CInstrumentF4A::MAX_PVI_SIZE),&sResult));
+					CInstrumentF4A *pInst = new CInstrumentF4A();
+					pDoc->AddInstrument(pInst, inst);
+					pInst->SetSample(sample);
+					pInst->SetDeltaN(delta);
+					pInst->SetPan(pan);
+					pInst->SetName(Charify(t.ReadToken()));
+					f4a_pvi[inst].clear();
+					f4a_pvi[inst].reserve(size);
+					CHECK(t.ReadEOL(&sResult));
+				}
+				break;
+			case CT_F4APVI:
+				{
+					int inst;
+					CHECK(t.ReadInt(inst,0,MAX_INSTRUMENTS-1,&sResult));
+					if (pDoc->GetInstrumentType(inst) != INST_F4A)
+					{
+						sResult.Format(_T("Line %d column %d: instrument %d is not an F4A instrument."), t.line, t.GetColumn(), inst);
+						return sResult;
+					}
+					CHECK_COLON();
+					std::vector<unsigned char> &Data = f4a_pvi[inst];
+					while (!t.IsEOL())
+					{
+						CHECK(t.ReadHex(i,0x00,0xFF,&sResult));
+						if (Data.size() >= CInstrumentF4A::MAX_PVI_SIZE)
+						{
+							sResult.Format(_T("Line %d column %d: the PVI data of instrument %d is too large."), t.line, t.GetColumn(), inst);
+							return sResult;
+						}
+						Data.push_back(static_cast<unsigned char>(i));
+					}
 				}
 				break;
 			case CT_INSTVRC7:
@@ -1234,6 +1284,17 @@ const CString& CTextExport::ImportFile(LPCTSTR FileName, CFamiTrackerDoc *pDoc)
 		}
 	}
 
+	for (auto &kv : f4a_pvi) {
+		if (kv.second.empty()) continue;
+		auto pInst = std::dynamic_pointer_cast<CInstrumentF4A>(pDoc->GetInstrument(kv.first));
+		int sample = pInst ? pInst->GetSample() : 0;
+		if (!pInst || !pInst->SetPvi(&kv.second[0], kv.second.size())) {
+			sResult.Format(_T("The PVI data of F4A instrument %d is not a valid PVI2 file."), kv.first);
+			return sResult;
+		}
+		pInst->SetSample(sample);
+	}
+
 	if (jsonparse.size()) {
 		try {
 			json j = json::parse(jsonparse);
@@ -1499,6 +1560,7 @@ const CString& CTextExport::ExportFile(LPCTSTR FileName, CFamiTrackerDoc *pDoc)
 		case INST_FDS:	CTstr = CT[CT_INSTFDS];  break;
 		case INST_N163:	CTstr = CT[CT_INSTN163]; break;
 		case INST_S5B:	CTstr = CT[CT_INSTS5B];  break;
+		case INST_F4A:	CTstr = CT[CT_INSTF4A];  break;
 		case INST_NONE: default:
 			pDoc->GetInstrument(i).reset(); continue;
 		}
@@ -1522,6 +1584,14 @@ const CString& CTextExport::ExportFile(LPCTSTR FileName, CFamiTrackerDoc *pDoc)
 					pDI->GetWaveSize(),
 					pDI->GetWavePos(),
 					pDI->GetWaveCount());
+				f.WriteString(s);
+			}
+			break;
+		case INST_F4A:
+			{
+				auto pDI = std::static_pointer_cast<CInstrumentF4A>(pInst);
+				s.Format(_T("%3d %5u %3d %8u "), pDI->GetSample(), pDI->GetDeltaN(), pDI->GetPan(),
+					static_cast<unsigned int>(pDI->GetPviSize()));
 				f.WriteString(s);
 			}
 			break;
@@ -1573,6 +1643,24 @@ const CString& CTextExport::ExportFile(LPCTSTR FileName, CFamiTrackerDoc *pDoc)
 							(d >= 0 && d <= 127) ? d : -1);
 						f.WriteString(s);
 					}
+				}
+			}
+			break;
+		case INST_F4A:
+			{
+				auto pDI = std::static_pointer_cast<CInstrumentF4A>(pInst);
+				const unsigned char *pData = pDI->GetPviData();
+				const size_t size = pDI->GetPviSize();
+				for (size_t k = 0; k < size; k += 32)
+				{
+					s.Format(_T("%-8s %3d :"), CT[CT_F4APVI], i);
+					f.WriteString(s);
+					for (size_t j = 0; j < 32 && (k + j) < size; ++j)
+					{
+						s.Format(_T(" %02X"), pData[k + j]);
+						f.WriteString(s);
+					}
+					f.WriteString(_T("\n"));
 				}
 			}
 			break;

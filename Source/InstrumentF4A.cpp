@@ -122,6 +122,16 @@ unsigned int CInstrumentF4A::GetDefaultDeltaN() const
 	return m_Pvi.empty() ? 0 : (m_Pvi[8] | (m_Pvi[9] << 8));
 }
 
+const unsigned char *CInstrumentF4A::GetPviData() const
+{
+	return m_Pvi.empty() ? nullptr : &m_Pvi[0];
+}
+
+size_t CInstrumentF4A::GetPviSize() const
+{
+	return m_Pvi.size();
+}
+
 const unsigned char *CInstrumentF4A::GetSampleData() const
 {
 	return m_Pvi.empty() ? nullptr : &m_Pvi[0] + DataOffset();
