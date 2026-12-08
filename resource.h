@@ -166,6 +166,7 @@
 #define IDI_INST_N163                   245
 #define IDI_INST_FDS                    246
 #define IDI_INST_S5B                    247
+#define IDI_INST_F4A                    379
 #define IDD_INSTRUMENT_FDS              248
 #define IDS_KRAID                       250
 #define IDD_FRAMEBAR                    251
