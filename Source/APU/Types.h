@@ -29,6 +29,7 @@ const uint8_t SNDCHIP_FDS  = 4;			// Famicom Disk System
 const uint8_t SNDCHIP_MMC5 = 8;			// Nintendo MMC5
 const uint8_t SNDCHIP_N163 = 16;		// Namco N163
 const uint8_t SNDCHIP_S5B  = 32;		// Sunsoft 5B
+const uint8_t SNDCHIP_F4A  = 64;		// F4A (Famicom 4bit ADPCM), fictional
 
 enum chan_id_t {
 	CHANID_SQUARE1,
@@ -66,6 +67,8 @@ enum chan_id_t {
 	CHANID_S5B_CH1,
 	CHANID_S5B_CH2,
 	CHANID_S5B_CH3,
+
+	CHANID_F4A,
 
 	CHANNELS		/* Total number of channels */
 };

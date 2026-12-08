@@ -522,6 +522,7 @@
     <ClCompile Include="Source\APU\digital-sound-antiques\emu2149.c" />
     <ClCompile Include="Source\APU\digital-sound-antiques\emu2413.c" />
     <ClCompile Include="Source\APU\nsfplay\xgm\devices\Sound\nes_mmc5.cpp" />
+    <ClCompile Include="Source\APU\nsfplay\xgm\devices\Sound\nes_f4a.cpp" />
     <ClCompile Include="Source\APU\nsfplay\xgm\devices\Sound\nes_vrc6.cpp" />
     <ClCompile Include="Source\ConfigEmulation.cpp" />
     <ClCompile Include="Source\ConfigGUI.cpp" />
@@ -658,6 +659,7 @@
     <ClCompile Include="Source\APU\APU.cpp" />
     <ClCompile Include="Source\APU\Mixer.cpp" />
     <ClCompile Include="Source\APU\MMC5.cpp" />
+    <ClCompile Include="Source\APU\F4A.cpp" />
     <ClCompile Include="Source\APU\N163.cpp" />
     <ClCompile Include="Source\APU\VRC6.cpp" />
     <ClCompile Include="Source\APU\VRC7.cpp" />
@@ -698,6 +700,7 @@
     </CustomBuild>
     <ClInclude Include="Source\APU\digital-sound-antiques\emu2149.h" />
     <ClInclude Include="Source\APU\nsfplay\xgm\devices\Sound\nes_mmc5.h" />
+    <ClInclude Include="Source\APU\nsfplay\xgm\devices\Sound\nes_f4a.h" />
     <ClInclude Include="Source\APU\nsfplay\xgm\devices\Sound\nes_vrc6.h" />
     <ClInclude Include="Source\ConfigEmulation.h" />
     <ClInclude Include="Source\ConfigGUI.h" />
@@ -861,6 +864,7 @@
     <ClInclude Include="Source\APU\Mixer.h" />
     <ClInclude Include="Source\APU\Types.h" />
     <ClInclude Include="Source\APU\MMC5.h" />
+    <ClInclude Include="Source\APU\F4A.h" />
     <ClInclude Include="Source\APU\N163.h" />
     <ClInclude Include="Source\APU\VRC6.h" />
     <ClInclude Include="Source\APU\VRC7.h" />

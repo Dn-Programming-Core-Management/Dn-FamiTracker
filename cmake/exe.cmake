@@ -63,6 +63,8 @@ add_executable(${exe}
         Source/APU/nsfplay/xgm/devices/Sound/nes_apu.h
         Source/APU/nsfplay/xgm/devices/Sound/nes_dmc.cpp
         Source/APU/nsfplay/xgm/devices/Sound/nes_dmc.h
+        Source/APU/nsfplay/xgm/devices/Sound/nes_f4a.cpp
+        Source/APU/nsfplay/xgm/devices/Sound/nes_f4a.h
 
         # Libraries
         Source/Blip_Buffer/Blip_Buffer.cpp
@@ -157,6 +159,8 @@ add_executable(${exe}
         Source/APU/APU.h
         Source/APU/Channel.h
         Source/APU/ChannelLevelState.h
+        Source/APU/F4A.cpp
+        Source/APU/F4A.h
         Source/APU/FDS.cpp
         Source/APU/FDS.h
         Source/APU/Mixer.cpp

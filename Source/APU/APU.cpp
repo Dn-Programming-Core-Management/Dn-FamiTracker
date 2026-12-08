@@ -32,6 +32,7 @@
 #include "N163.h"
 #include "VRC7.h"
 #include "S5B.h"
+#include "F4A.h"
 #include "SoundChip.h"
 #include "../RegisterState.h"		// // //
 #include "../SpeedDlg.h"
@@ -164,6 +165,7 @@ CAPU::CAPU(IAudioCallback *pCallback) :		// // //
 	m_pN163(std::make_unique<CN163>()),
 	m_pVRC7(std::make_unique<CVRC7>()),
 	m_pS5B(std::make_unique<CS5B>()),
+	m_pF4A(std::make_unique<CF4A>()),
 	m_iExternalSoundChips(0),
 	m_iCyclesToRun(0),
 	m_iSampleRate(44100)		// // //
@@ -289,6 +291,8 @@ void CAPU::SetExternalSound(uint8_t Chip)
 		m_SoundChips.push_back(m_pN163.get());
 	if (Chip & SNDCHIP_S5B)
 		m_SoundChips.push_back(m_pS5B.get());
+	if (Chip & SNDCHIP_F4A)
+		m_SoundChips.push_back(m_pF4A.get());
 
 	// Set (unused) bitfield of external sound chips enabled.
 	m_iExternalSoundChips = Chip;
@@ -429,6 +433,11 @@ void CAPU::ClearSample()		// // //
 	m_p2A03->GetSampleMemory()->Clear();
 }
 
+void CAPU::SetF4ASampleData(const uint8_t *pData, size_t Size)
+{
+	m_pF4A->SetSampleData(pData, Size);
+}
+
 #ifdef LOGGING
 void CAPU::Log()
 {
@@ -509,6 +518,7 @@ double CAPU::GetFreq(int Chip, int Chan) const
 	case SNDCHIP_MMC5: return PtrGetFreq(*m_pMMC5);
 	case SNDCHIP_N163: return PtrGetFreq(*m_pN163);
 	case SNDCHIP_S5B:  return PtrGetFreq(*m_pS5B);
+	case SNDCHIP_F4A:  return PtrGetFreq(*m_pF4A);
 	default: AfxDebugBreak(); return 0.;
 	}
 }
@@ -532,6 +542,7 @@ CRegisterState *CAPU::GetRegState(int Chip, int Reg) const		// // //
 	case SNDCHIP_MMC5: return PtrGetRegState(*m_pMMC5);
 	case SNDCHIP_N163: return PtrGetRegState(*m_pN163);
 	case SNDCHIP_S5B:  return PtrGetRegState(*m_pS5B);
+	case SNDCHIP_F4A:  return PtrGetRegState(*m_pF4A);
 	default: AfxDebugBreak(); return nullptr;
 	}
 }

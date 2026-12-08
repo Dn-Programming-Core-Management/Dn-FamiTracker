@@ -75,6 +75,7 @@
 #include "FDS.h"
 #include "N163.h"
 #include "S5B.h"
+#include "F4A.h"
 #include "utils/variadic_minmax.h"
 
 //#define LINEAR_MIXING
@@ -123,6 +124,7 @@ float CMixer::GetAttenuation(bool UseSurveyMix) const
 		constexpr float ATTENUATION_FDS = 0.90f;
 		constexpr float ATTENUATION_N163 = 0.70f;
 		constexpr float ATTENUATION_S5B = 0.50f;		// // // 050B
+		constexpr float ATTENUATION_F4A = 0.90f;		// about the FDS level
 
 		// Increase headroom if some expansion chips are enabled
 
@@ -138,6 +140,8 @@ float CMixer::GetAttenuation(bool UseSurveyMix) const
 			ATTENUATION_2A03 *= ATTENUATION_N163;
 		if (m_iExternalChip & SNDCHIP_S5B)		// // // 050B
 			ATTENUATION_2A03 *= ATTENUATION_S5B;
+		if (m_iExternalChip & SNDCHIP_F4A)
+			ATTENUATION_2A03 *= ATTENUATION_F4A;
 	}
 	else {
 		// attenuation scaling is exponential based on total chips used
@@ -148,6 +152,7 @@ float CMixer::GetAttenuation(bool UseSurveyMix) const
 		if (m_iExternalChip & SNDCHIP_MMC5) TotalChipsUsed++;
 		if (m_iExternalChip & SNDCHIP_N163) TotalChipsUsed++;
 		if (m_iExternalChip & SNDCHIP_S5B) TotalChipsUsed++;
+		if (m_iExternalChip & SNDCHIP_F4A) TotalChipsUsed++;
 
 		ATTENUATION_2A03 *= static_cast<float>(1.0 / (float)TotalChipsUsed);
 	}
@@ -180,6 +185,7 @@ void CMixer::RecomputeEmuMixState()
 	auto &chipFDS = *m_APU->m_pFDS;
 	auto &chipN163 = *m_APU->m_pN163;
 	auto &chipS5B = *m_APU->m_pS5B;
+	auto &chipF4A = *m_APU->m_pF4A;
 
 	bool UseSurveyMixing = m_MixerConfig.UseSurveyMix;
 
@@ -196,6 +202,7 @@ void CMixer::RecomputeEmuMixState()
 	chipFDS.UpdateMixLevel(Volume * m_ChipLevels[CHIP_LEVEL_FDS], UseSurveyMixing);
 	chipN163.UpdateMixLevel(Volume * m_ChipLevels[CHIP_LEVEL_N163], UseSurveyMixing);
 	chipS5B.UpdateMixLevel(Volume * m_ChipLevels[CHIP_LEVEL_S5B], UseSurveyMixing);
+	chipF4A.UpdateMixLevel(Volume, UseSurveyMixing);		// no mixer setting for F4A yet
 
 	// In legacy mixing, VRC7 level does not decrease as you enable more expansion chips.
 	chipVRC7.UpdateMixLevel(

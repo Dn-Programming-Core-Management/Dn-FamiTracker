@@ -42,6 +42,7 @@ class CFDS;
 class CMMC5;
 class CN163;
 class CS5B;
+class CF4A;
 
 class CSoundChip;		// // //
 class CSoundChip;
@@ -77,6 +78,7 @@ public:
 	bool	DPCMPlaying() const;
 	void	WriteSample(const char *pBuf, int Size);		// // //
 	void	ClearSample();		// // //
+	void	SetF4ASampleData(const uint8_t *pData, size_t Size);		// F4A sample memory (data part of a PVI)
 
 	// Configuration methods:
 	/// it's a config method which should be dependency-tracked by CAPUConfig,
@@ -137,6 +139,7 @@ private:
 	std::unique_ptr<CN163> m_pN163;
 	std::unique_ptr<CVRC7> m_pVRC7;
 	std::unique_ptr<CS5B> m_pS5B;
+	std::unique_ptr<CF4A> m_pF4A;
 
 	/// Bitfield of external sound chips enabled.
 	/// Never read, except for code hidden behind #ifdef LOGGING.
