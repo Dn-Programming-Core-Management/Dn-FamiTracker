@@ -2199,6 +2199,8 @@ IDI_INST_FDS            ICON                    "res/Inst_FDS.ico"
 
 IDI_INST_S5B            ICON                    "res/Inst_S5B.ico"
 
+IDI_INST_F4A            ICON                    "res/Inst_F4A.ico"
+
 IDI_INST_2A07           ICON                    "res/Inst_2A07.ico"
 
 IDI_LEFT                ICON                    "res/LeftArrow.ico"
