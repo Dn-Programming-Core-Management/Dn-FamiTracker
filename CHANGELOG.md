@@ -23,6 +23,7 @@ Last updated: 2026-12-08
 
 ### Improvements
 
+- Add F4A (Famicom 4-bit ADPCM) expansion chip, channel and instrument; PVI banks are limited to 512 KiB - 1 per instrument by the tracker, see `docs/F4A_chip_and_instrument.md` (@applesorce)
 - Allow copying entire channel row at cursor with no selection (@henrikvilhelmberglund #385)
 - Add color and font appearance setting for channel header (@Nemo55aa #413 #409)
 - Rename CSoundChip2 to deprecate the old CSoundChip (@eulyderg #417)
