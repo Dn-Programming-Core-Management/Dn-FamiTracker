@@ -188,6 +188,9 @@ void CInstrumentF4A::Store(CDocumentFile *pDocFile)
 
 bool CInstrumentF4A::Load(CDocumentFile *pDocFile)
 {
+	if (pDocFile->GetBlockSize() - pDocFile->GetBlockPos() < static_cast<int>(4 * sizeof(int)))
+		FailF4A("F4A instrument block is truncated");
+
 	m_iSample = CModuleException::AssertRangeFmt(pDocFile->GetBlockInt(), 0, MAX_SAMPLES - 1, "F4A sample number", "%i");
 	m_iDeltaN = CModuleException::AssertRangeFmt(pDocFile->GetBlockInt(), 0, 0xFFFF, "F4A Delta-N", "%i");
 	m_iPan = CModuleException::AssertRangeFmt(pDocFile->GetBlockInt(), 0, 3, "F4A pan", "%i");
