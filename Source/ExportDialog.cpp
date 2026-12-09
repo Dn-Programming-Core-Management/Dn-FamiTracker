@@ -186,6 +186,12 @@ BOOL CExportDialog::OnInitDialog()
 
 void CExportDialog::OnBnClickedExport()
 {
+	// the F4A channel has no 6502 driver yet: an export would silently drop it
+	if (CFamiTrackerDoc::GetDoc()->ExpansionEnabled(SNDCHIP_F4A)) {
+		AfxMessageBox(_T("Exporting modules that use the F4A chip is not supported yet."), MB_ICONERROR);
+		return;
+	}
+
 	CComboBox *pTypeCombo = static_cast<CComboBox*>(GetDlgItem(IDC_TYPE));
 	CString ItemText;
 

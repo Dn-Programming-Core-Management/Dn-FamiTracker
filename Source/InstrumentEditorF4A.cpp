@@ -129,7 +129,7 @@ void CInstrumentEditorF4A::OnBnClickedLoad()
 	}
 	ULONGLONG Length = File.GetLength();
 	if (Length > CInstrumentF4A::MAX_PVI_SIZE) {
-		AfxMessageBox(_T("The file is too large for an F4A instrument."), MB_ICONERROR);
+		AfxMessageBox(_T("The file is too large for an F4A instrument (limit: 512 KiB)."), MB_ICONERROR);
 		return;
 	}
 	std::vector<unsigned char> Buf(static_cast<size_t>(Length));

@@ -39,7 +39,7 @@ public:
 	bool	CanRelease() const override;
 
 	static const int MAX_SAMPLES = 128;
-	static const unsigned int MAX_PVI_SIZE = 0x300000;		// header 0x210 + 64K units of 32 bytes
+	static const unsigned int MAX_PVI_SIZE = 0x7FFFF;		// 512 KiB - 1: fits one module block read and 64 instruments fit the 50 MB block limit
 
 	// Replaces the PVI file; returns false (and keeps the old one) if it is not a valid PVI2.
 	bool	SetPvi(const unsigned char *pData, size_t Size);

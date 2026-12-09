@@ -76,6 +76,8 @@ bool CInstrumentF4A::Validate(const unsigned char *pData, size_t Size)
 	if (Offset < 0x10 || Offset > Size)
 		return false;
 	unsigned int Count = pData[11];
+	if (Count > static_cast<unsigned int>(MAX_SAMPLES))		// sample numbers are stored as 0..MAX_SAMPLES-1
+		return false;
 	if (0x10 + Count * 4 > Offset)
 		return false;
 	return true;
@@ -193,6 +195,8 @@ bool CInstrumentF4A::Load(CDocumentFile *pDocFile)
 
 	m_Pvi.clear();
 	if (Size > 0) {
+		if (Size > pDocFile->GetBlockSize() - pDocFile->GetBlockPos())
+			FailF4A("F4A instrument block is truncated");
 		std::vector<unsigned char> Buf(Size);
 		pDocFile->GetBlock(&Buf[0], Size);
 		if (!Validate(&Buf[0], Buf.size()))

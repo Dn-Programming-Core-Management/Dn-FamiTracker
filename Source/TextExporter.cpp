@@ -706,6 +706,7 @@ const CString& CTextExport::ImportFile(LPCTSTR FileName, CFamiTrackerDoc *pDoc)
 	int N163count = -1;		// // //
 	bool UseGroove[MAX_TRACKS] = {};		// // //
 	int BookmarkCount = 0;		// !! !!
+	std::map<int, size_t> f4a_pvi_size;		// declared PVI size of each F4A instrument
 	std::map<int, std::vector<unsigned char>> f4a_pvi;		// PVI data of the F4A instruments, collected line by line
 
 	std::string jsonparse;
@@ -967,6 +968,7 @@ const CString& CTextExport::ImportFile(LPCTSTR FileName, CFamiTrackerDoc *pDoc)
 					pInst->SetName(Charify(t.ReadToken()));
 					f4a_pvi[inst].clear();
 					f4a_pvi[inst].reserve(size);
+					f4a_pvi_size[inst] = static_cast<size_t>(size);
 					CHECK(t.ReadEOL(&sResult));
 				}
 				break;
@@ -984,9 +986,9 @@ const CString& CTextExport::ImportFile(LPCTSTR FileName, CFamiTrackerDoc *pDoc)
 					while (!t.IsEOL())
 					{
 						CHECK(t.ReadHex(i,0x00,0xFF,&sResult));
-						if (Data.size() >= CInstrumentF4A::MAX_PVI_SIZE)
+						if (Data.size() >= f4a_pvi_size[inst])		// declared size of INSTF4A
 						{
-							sResult.Format(_T("Line %d column %d: the PVI data of instrument %d is too large."), t.line, t.GetColumn(), inst);
+							sResult.Format(_T("Line %d column %d: the PVI data of instrument %d is larger than its declared size."), t.line, t.GetColumn(), inst);
 							return sResult;
 						}
 						Data.push_back(static_cast<unsigned char>(i));
@@ -1285,6 +1287,10 @@ const CString& CTextExport::ImportFile(LPCTSTR FileName, CFamiTrackerDoc *pDoc)
 	}
 
 	for (auto &kv : f4a_pvi) {
+		if (kv.second.size() != f4a_pvi_size[kv.first]) {
+			sResult.Format(_T("The PVI data of F4A instrument %d has %d bytes, but %d were declared."), kv.first, static_cast<int>(kv.second.size()), static_cast<int>(f4a_pvi_size[kv.first]));
+			return sResult;
+		}
 		if (kv.second.empty()) continue;
 		auto pInst = std::dynamic_pointer_cast<CInstrumentF4A>(pDoc->GetInstrument(kv.first));
 		int sample = pInst ? pInst->GetSample() : 0;
