@@ -204,7 +204,11 @@ void CMixer::RecomputeEmuMixState()
 	);
 
 	// Update per-chip filtering and emulation
-	chipN163.UpdateN163Filter(m_MixerConfig.N163Lowpass, m_EmulatorConfig.N163DisableMultiplexing);
+	chipN163.UpdateN163Filter(
+		m_MixerConfig.N163Lowpass,
+		m_EmulatorConfig.N163DisableMultiplexing,
+		m_MixerConfig.N163Channels
+	);
 	chipFDS.UpdateFDSFilter(m_MixerConfig.FDSLowpass);
 
 	// Update the patch ROM for the VRC7 chip

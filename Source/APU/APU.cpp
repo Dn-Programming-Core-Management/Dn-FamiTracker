@@ -560,7 +560,8 @@ void CAPUConfig::SetupMixer(
 	bool UseSurveyMix,
 	int16_t FDSLowpass,
 	int16_t N163Lowpass,
-	std::vector<int16_t> DeviceMixOffsets)
+	std::vector<int16_t> DeviceMixOffsets,
+	uint8_t N163Channels)
 {
 	m_MixerConfig = MixerConfig{
 		LowCut,
@@ -570,7 +571,8 @@ void CAPUConfig::SetupMixer(
 		UseSurveyMix,
 		FDSLowpass,
 		N163Lowpass,
-		DeviceMixOffsets
+		DeviceMixOffsets,
+		N163Channels
 	};
 }
 

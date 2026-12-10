@@ -713,7 +713,13 @@ void CSoundGen::DocumentPropertiesChanged(CFamiTrackerDoc *pDocument)
 	SurveyMixLevels.at(CHIP_LEVEL_N163) = static_cast<int16_t>(pSettings->ChipLevels.iSurveyMixN163);
 	SurveyMixLevels.at(CHIP_LEVEL_S5B) = static_cast<int16_t>(pSettings->ChipLevels.iSurveyMixS5B);
 
+
+	// currently the method for determining whether to refresh settings
+	// is to compare SoundGen's state of the module vs FamiTrackerDoc's state
+	// if there is a mismatch, then we ResetAudioDevice() to sync
 	bool refreshsettings = false;
+
+	refreshsettings |= N163Channels != pDocument->GetNamcoChannels();
 
 	for (int i = 0; i < 8; i++)
 		refreshsettings |= DeviceMixOffset[i] != pDocument->GetLevelOffset(i);
@@ -1034,6 +1040,8 @@ bool CSoundGen::ResetAudioDevice()
 		m_pResampleInBuffer = std::make_unique<float[]>(inputBufferSize);
 	}
 
+	N163Channels = m_pDocument->GetNamcoChannels();
+
 	for (int i = 0; i < CHIP_LEVEL_COUNT; ++i)
 		DeviceMixOffset[i] = m_pDocument->GetLevelOffset(i);
 
@@ -1077,7 +1085,8 @@ bool CSoundGen::ResetAudioDevice()
 			UseSurveyMix,
 			pSettings->Emulation.iFDSLowpass,
 			pSettings->Emulation.iN163Lowpass,
-			DeviceMixOffset
+			DeviceMixOffset,
+			N163Channels
 		);
 
 		if (UseSurveyMix) {

@@ -79,19 +79,6 @@ uint8_t CN163::Read(uint16_t Address, bool &Mapped)
 
 void CN163::Process(uint32_t Time, Blip_Buffer& Output)
 {
-	// Mix level will dynamically change based on number of channels
-	auto channels = m_N163.GetNumberOfChannels();
-	auto scale = m_bUseLinearMixing ? (channels + 1) : 1;
-
-	if (m_UseSurveyMix) {
-		m_SynthN163.volume(m_Attenuation, 225 * scale);
-	}
-	else {
-		double N163_volume = (channels == 0) ? 1.3 : (1.5 + double(channels) / 1.5);
-		N163_volume *= m_Attenuation;
-		m_SynthN163.volume(N163_volume * 1.1, 1600 * scale);
-	}
-
 	uint32_t now = 0;
 
 	while (true) {
@@ -132,7 +119,7 @@ void CN163::EndFrame(Blip_Buffer& Output, gsl::span<int16_t> TempBuffer)
 {
 	// log phase registers
 	for (int i = 0; i < 8; ++i) {
-		if (i <= m_N163.GetNumberOfChannels())
+		if (i <= m_N163ChannelCount)
 			for (int j : {1, 3, 5}) {
 				int RAMAddress = 0x78 - i * 8 + j;
 				m_pRegisterLogger->SetPort(RAMAddress);
@@ -189,19 +176,43 @@ int CN163::GetChannelLevelRange(int Channel) const
 	return 1;
 }
 
-void CN163::UpdateN163Filter(int CutoffHz, bool DisableMultiplex)
+// you must call UpdateMixLevel() before this method!
+void CN163::UpdateN163Filter(int CutoffHz, bool DisableMultiplex, uint8_t N163Channels)
 {
 	SetMixingMethod(DisableMultiplex);
 	m_CutoffHz = CutoffHz;
 	RecomputeN163Filter();
+
+	// Channel count comes from the module document on DocumentPropertiesChanged().
+	// The corresponding channel handler in CChannelHandlerN163 also receives this
+	// separately during that function, and sets the emu core's channel count.
+	//
+	// It's much better if we just use this more directly, as it must be enforced
+	// that channel count must not change during playback.
+	m_N163ChannelCount = N163Channels;
+
+	// N163Channels is zero when a module does not use N163
+	// set to 1 to avoid division-by-zero in m_SynthN163.volume()
+	if (m_N163ChannelCount <= 0) m_N163ChannelCount = 1;
+
+	auto scale = m_bUseLinearMixing ? (m_N163ChannelCount) : 1;
+
+	if (m_UseSurveyMix) {
+		m_SynthN163.volume(m_Attenuation, 225 * scale);
+	}
+	else {
+		double N163_volume = (m_N163ChannelCount == 1) ? 1.3 : (1.5 + double(m_N163ChannelCount - 1) / 1.5);
+		N163_volume *= m_Attenuation;
+		m_SynthN163.volume(N163_volume * 1.1, 1600 * scale);
+	}
 }
 
 void CN163::UpdateMixLevel(double v, bool UseSurveyMix)
 {
 	m_Attenuation = v;
 	m_UseSurveyMix = UseSurveyMix;
-	// Recalculate chip levels at runtime; this is dependent on the amount of
-	// N163 channels at execution.
+	// UpdateN163Filter() will later set the mix level
+	// because it relies on both N163 channel count, and the multiplex mixing setting
 }
 
 void CN163::Log(uint16_t Address, uint8_t Value)		// // //
