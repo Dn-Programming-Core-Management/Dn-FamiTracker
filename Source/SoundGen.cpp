@@ -717,39 +717,46 @@ void CSoundGen::DocumentPropertiesChanged(CFamiTrackerDoc *pDocument)
 	// currently the method for determining whether to refresh settings
 	// is to compare SoundGen's state of the module vs FamiTrackerDoc's state
 	// if there is a mismatch, then we ResetAudioDevice() to sync
+	// TODO: there must be a better way to do this...
 	bool refreshsettings = false;
 
 	refreshsettings |= N163Channels != pDocument->GetNamcoChannels();
 
-	for (int i = 0; i < 8; i++)
-		refreshsettings |= DeviceMixOffset[i] != pDocument->GetLevelOffset(i);
+	if (!refreshsettings)
+		for (int i = 0; i < 8; i++)
+			refreshsettings |= DeviceMixOffset[i] != pDocument->GetLevelOffset(i);
 
-	refreshsettings |= UseSurveyMix != pDocument->GetSurveyMixCheck();
 
-	int PatchNum = pSettings->Emulation.iVRC7Patch;
+	if (!refreshsettings)
+		refreshsettings |= UseSurveyMix != pDocument->GetSurveyMixCheck();
 
-	refreshsettings |= OPLLDefaultPatchSet != PatchNum;
 
-	if (UseExtOPLL)
-		for (int i = 0; i < 19; i++) {
-			for (int j = 0; j < 8; j++)
-				refreshsettings |= OPLLHardwarePatchBytes.at((8 * i) + j) != pDocument->GetOPLLPatchByte((8 * i) + j);
-			refreshsettings |= OPLLHardwarePatchNames.at(i) != pDocument->GetOPLLPatchName(i);
-		}
-	else
-		for (int i = 0; i < 19; ++i) {
-			for (int j = 0; j < 8; ++j)
-				refreshsettings |= OPLLHardwarePatchBytes.at((8 * i) + j) != CAPU::OPLL_DEFAULT_PATCHES[OPLLDefaultPatchSet][(8 * i) + j];
-			// Set OPLL patch names
-			if (OPLLDefaultPatchSet <= 6)
-				refreshsettings |= OPLLHardwarePatchNames.at(i) != CAPU::OPLL_PATCHNAME_VRC7[i];
-			else if (OPLLDefaultPatchSet == 7)
-				refreshsettings |= OPLLHardwarePatchNames.at(i) != CAPU::OPLL_PATCHNAME_YM2413[i];
-			else if (OPLLDefaultPatchSet == 8)
-				refreshsettings |= OPLLHardwarePatchNames.at(i) != CAPU::OPLL_PATCHNAME_YMF281B[i];
-		}
+	if (!refreshsettings) {
+		refreshsettings |= OPLLDefaultPatchSet != pSettings->Emulation.iVRC7Patch;
+	}
 
-	refreshsettings |= UseExtOPLL != pDocument->GetExternalOPLLChipCheck();
+	if (!refreshsettings)
+		if (UseExtOPLL)
+			for (int i = 0; i < 19; i++) {
+				for (int j = 0; j < 8; j++)
+					refreshsettings |= OPLLHardwarePatchBytes.at((8 * i) + j) != pDocument->GetOPLLPatchByte((8 * i) + j);
+				refreshsettings |= OPLLHardwarePatchNames.at(i) != pDocument->GetOPLLPatchName(i);
+			}
+		else
+			for (int i = 0; i < 19; ++i) {
+				for (int j = 0; j < 8; ++j)
+					refreshsettings |= OPLLHardwarePatchBytes.at((8 * i) + j) != CAPU::OPLL_DEFAULT_PATCHES[OPLLDefaultPatchSet][(8 * i) + j];
+				// Set OPLL patch names
+				if (OPLLDefaultPatchSet <= 6)
+					refreshsettings |= OPLLHardwarePatchNames.at(i) != CAPU::OPLL_PATCHNAME_VRC7[i];
+				else if (OPLLDefaultPatchSet == 7)
+					refreshsettings |= OPLLHardwarePatchNames.at(i) != CAPU::OPLL_PATCHNAME_YM2413[i];
+				else if (OPLLDefaultPatchSet == 8)
+					refreshsettings |= OPLLHardwarePatchNames.at(i) != CAPU::OPLL_PATCHNAME_YMF281B[i];
+			}
+
+	if (!refreshsettings)
+		refreshsettings |= UseExtOPLL != pDocument->GetExternalOPLLChipCheck();
 
 	if (refreshsettings) {
 		// Player thread calls OnLoadSettings() which calls ResetAudioDevice()
