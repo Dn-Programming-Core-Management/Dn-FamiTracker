@@ -1020,9 +1020,7 @@ INLINE static void mix_output(OPLL *opll) {
   int i;
   for (i = 0; i < 14; i++) {
     out += opll->ch_out[i];
-    int16_t absvol = abs(opll->ch_out[i]);
-    if (absvol > opll_volumes[i])
-        opll_volumes[i] = absvol;
+    opll_volumes[i] = abs(opll->ch_out[i]);
   }
   if (opll->conv) {
     OPLL_RateConv_putData(opll->conv, 0, out);
@@ -1480,7 +1478,5 @@ uint32_t OPLL_toggleMask(OPLL *opll, uint32_t mask) {
 
 int32_t OPLL_getchanvol(int i)
 {
-    int retval = opll_volumes[i];
-    opll_volumes[i] = 0;
-    return retval;
+    return opll_volumes[i];
 }

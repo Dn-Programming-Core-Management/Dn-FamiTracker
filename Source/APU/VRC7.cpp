@@ -132,10 +132,15 @@ void CVRC7::EndFrame(Blip_Buffer& Output, gsl::span<int16_t> TempBuffer)
 	while (m_iBufferPtr < WantSamples) {
 		int32_t RawSample = OPLL_calc(m_pOPLLInt);
 
-		// emu2413's waveform output ranges from -4095...4095
-		// fully rectified by abs(), so resulting waveform is around 0-4095
-		for (int i = 0; i < 6; i++)
-			m_ChannelLevels[i].update(static_cast<uint8_t>((255.0 * (OPLL_getchanvol(i) + 1.0)/4096.0)));
+		// emu2413's per-channel output ranges -4095 to +4095 according to docs
+		// but through code-stepping, it peaks at around 2042?
+		for (int i = 0; i < 6; i++) {
+			m_ChannelLevels[i].update(
+				(uint8_t)round(
+					255.0 * (OPLL_getchanvol(i) / 2042.0)
+				)
+			);
+		}
 
 		// Apply direct volume, hacky workaround
 		int32_t Sample = static_cast<int32_t>(double(RawSample) * m_DirectVolume);
@@ -177,7 +182,7 @@ int CVRC7::GetChannelLevel(int Channel)
 
 int CVRC7::GetChannelLevelRange(int Channel) const
 {
-	return 127;
+	return 255;
 }
 
 void CVRC7::UpdateMixLevel(double v, bool UseSurveyMix)
@@ -190,7 +195,7 @@ void CVRC7::UpdateMixLevel(double v, bool UseSurveyMix)
 	// hacky solution, since VRC7 uses asynchronous direct buffer writes
 	SetDirectVolume(v);
 	
-	// emu2413's waveform output ranges from -4095...4095
+	// emu2413's maximum output ranges from -4095...4095
 	m_SynthVRC7.volume(v, UseSurveyMix ? 8191 : 10000);
 }
 
