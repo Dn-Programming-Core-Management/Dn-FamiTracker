@@ -52,14 +52,7 @@ void CVRC7::Reset()
 	m_iTime = 0;
 	m_BlipVRC7.clear();
 	if (m_pOPLLInt != NULL) {
-		// update patchset and OPLL type
-		OPLL_setChipType(m_pOPLLInt, ((m_UseExternalOPLLChip || m_PatchSelection > 6) ? 0 : 1));
-
-		if (m_UseExternalOPLLChip && m_PatchSet != NULL)
-			OPLL_setPatch(m_pOPLLInt, m_PatchSet);
-		else
-			OPLL_resetPatch(m_pOPLLInt, m_PatchSelection);
-
+		UpdatePatchSet();
 		OPLL_reset(m_pOPLLInt);
 	}
 }
@@ -201,9 +194,23 @@ void CVRC7::UpdateMixLevel(double v, bool UseSurveyMix)
 	m_SynthVRC7.volume(v, UseSurveyMix ? 8191 : 10000);
 }
 
-void CVRC7::UpdatePatchSet(int PatchSelection, bool UseExternalOPLLChip, uint8_t* PatchSet)
+void CVRC7::SetPatchSet(int PatchSelection, bool UseExternalOPLLChip, uint8_t* PatchSet)
 {
 	m_PatchSelection = PatchSelection;
 	m_UseExternalOPLLChip = UseExternalOPLLChip;
 	m_PatchSet = PatchSet;
+	UpdatePatchSet();
+}
+
+void CVRC7::UpdatePatchSet()
+{
+	if (m_pOPLLInt != NULL) {
+		// update patchset and OPLL type
+		OPLL_setChipType(m_pOPLLInt, ((m_UseExternalOPLLChip || m_PatchSelection > 6) ? 0 : 1));
+
+		if (m_UseExternalOPLLChip && m_PatchSet != NULL)
+			OPLL_setPatch(m_pOPLLInt, m_PatchSet);
+		else
+			OPLL_resetPatch(m_pOPLLInt, m_PatchSelection);
+	}
 }

@@ -50,7 +50,8 @@ public:
 
 	void UpdateMixLevel(double v, bool UseSurveyMix = false);
 
-	void UpdatePatchSet(int PatchSelection, bool UseExternalOPLLChip, uint8_t *PatchSet);
+	void SetPatchSet(int PatchSelection, bool UseExternalOPLLChip, uint8_t *PatchSet);
+	void UpdatePatchSet();
 
 	// Report some basic information about the chip
 	uint8_t GetChannelCount() const override { return 6; };						// TODO: Dynamically calculate this?
