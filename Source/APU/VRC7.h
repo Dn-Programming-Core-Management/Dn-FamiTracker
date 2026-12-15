@@ -23,6 +23,7 @@
 
 #include "SoundChip.h"
 #include "ChannelLevelState.h"
+#include "libsamplerate/include/samplerate.h"
 
 #include "digital-sound-antiques/emu2413.h"
 
@@ -44,8 +45,6 @@ public:
 	int GetChannelLevel(int Channel) override;
 	int GetChannelLevelRange(int Channel) const override;
 
-	void SetSampleSpeed(uint32_t SampleRate, double ClockRate, uint32_t FrameRate);
-	void SetDirectVolume(double Volume);
 	void Log(uint16_t Address, uint8_t Value) override;		// // //
 
 	void UpdateMixLevel(double v, bool UseSurveyMix = false);
@@ -58,20 +57,23 @@ public:
 	chan_id_t GetFirstChannelID() const override { return CHANID_VRC7_CH1; };	//
 
 protected:
-	static const float  AMPLIFY;
 	static const uint32_t OPLL_CLOCK;
+	static const uint32_t OPLL_SAMPLERATE;
 
 private:
 	OPLL		*m_pOPLLInt = NULL;
 	uint32_t	m_iTime;
-	uint32_t	m_iMaxSamples = 0;
-
-	int16_t		*m_pBuffer = NULL;
+	// equivalent timebase to OPLL output samplerate (clock/72)
+	uint32_t	m_iOPLLTime;
 	uint32_t	m_iBufferPtr;
 
 	uint8_t		m_iSoundReg = 0;
 
-	double		m_DirectVolume = 1.0f;
+	// Generate m_iOPLLTime samples in the same m_iTime frame period
+	double m_RateRatio;
+
+	// Account for any truncation error in sample generation
+	double m_AccError;
 
 	// OPLL chip type
 	bool m_UseExternalOPLLChip = false;
@@ -83,6 +85,7 @@ private:
 	// [0..8] corresponds to the 9 channels of the YM2413. Future support for percussion mode?
 	ChannelLevelState<uint8_t> m_ChannelLevels[9];
 
+	// let its own blip buffer resample the audio
 	Blip_Buffer	m_BlipVRC7;
 	Blip_Synth<blip_good_quality> m_SynthVRC7;
 };

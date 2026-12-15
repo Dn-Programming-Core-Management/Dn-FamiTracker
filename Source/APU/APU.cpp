@@ -321,7 +321,6 @@ void CAPU::ChangeMachineRate(int Machine, int FrameRate)		// // //
 	m_p2A03->ChangeMachine(Machine);
 	m_pMixer->SetClockRate(BaseFreq);
 
-	m_pVRC7->SetSampleSpeed(m_iSampleRate, BaseFreq, FrameRate);
 	m_iFrameCycleCount = BaseFreq / FrameRate;
 }
 

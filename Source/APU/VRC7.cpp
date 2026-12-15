@@ -26,6 +26,7 @@
 #include "../RegisterState.h"		// // //
 
 const uint32_t CVRC7::OPLL_CLOCK = CAPU::BASE_FREQ_VRC7;	// Clock frequency
+const uint32_t CVRC7::OPLL_SAMPLERATE = uint32_t(OPLL_CLOCK / 72. + 0.5);
 
 CVRC7::CVRC7()
 {
@@ -42,15 +43,15 @@ CVRC7::~CVRC7()
 		OPLL_delete(m_pOPLLInt);
 		m_pOPLLInt = NULL;
 	}
-
-	SAFE_RELEASE_ARRAY(m_pBuffer);
 }
 
 void CVRC7::Reset()
 {
+	m_BlipVRC7.clear();
+	m_SynthVRC7.clear();
 	m_iBufferPtr = 0;
 	m_iTime = 0;
-	m_BlipVRC7.clear();
+	m_iOPLLTime = 0;
 	if (m_pOPLLInt != NULL) {
 		UpdatePatchSet();
 		OPLL_reset(m_pOPLLInt);
@@ -62,33 +63,25 @@ void CVRC7::UpdateFilter(blip_eq_t eq)
 	m_SynthVRC7.treble_eq(eq);
 	m_BlipVRC7.set_sample_rate(eq.sample_rate);
 	m_BlipVRC7.bass_freq(0);
+	// TODO: lowpass option for VRC7 when nuked-opll is integrated
 }
 
 void CVRC7::SetClockRate(uint32_t Rate)
 {
-	m_BlipVRC7.clock_rate(Rate);
-}
+	m_BlipVRC7.clock_rate(OPLL_SAMPLERATE);
 
-void CVRC7::SetSampleSpeed(uint32_t SampleRate, double ClockRate, uint32_t FrameRate)
-{
+	m_RateRatio = (double)OPLL_SAMPLERATE/ (double)Rate;
+
+	m_AccError = 0.;
+
 	if (m_pOPLLInt != NULL) {
 		OPLL_delete(m_pOPLLInt);
 	}
 
-	m_pOPLLInt = OPLL_new(OPLL_CLOCK, SampleRate);
+	// disable internal resampling
+	m_pOPLLInt = OPLL_new(OPLL_CLOCK, OPLL_SAMPLERATE);
 
 	OPLL_reset(m_pOPLLInt);
-
-	m_iMaxSamples = (SampleRate / FrameRate) * 2;	// Allow some overflow
-
-	SAFE_RELEASE_ARRAY(m_pBuffer);
-	m_pBuffer = new int16_t[m_iMaxSamples];
-	memset(m_pBuffer, 0, sizeof(int16_t) * m_iMaxSamples);
-}
-
-void CVRC7::SetDirectVolume(double Volume)
-{
-	m_DirectVolume = Volume;
 }
 
 void CVRC7::Write(uint16_t Address, uint8_t Value)
@@ -118,46 +111,37 @@ uint8_t CVRC7::Read(uint16_t Address, bool &Mapped)
 
 void CVRC7::Process(uint32_t Time, Blip_Buffer& Output)
 {
-	// This cannot run in sync, fetch all samples at end of frame instead
 	m_iTime += Time;
 }
 
 void CVRC7::EndFrame(Blip_Buffer& Output, gsl::span<int16_t> TempBuffer)
 {
-	uint32_t WantSamples = Output.count_samples(m_iTime);
+	// this ensures that the buffer will generate sufficient samples for
+	// reading later
+	auto out_samp = Output.count_samples(m_iTime);
+	m_iOPLLTime += m_BlipVRC7.count_clocks(out_samp);
 
-	static int32_t LastSample = 0;
-
-	// Generate VRC7 samples
-	while (m_iBufferPtr < WantSamples) {
-		int32_t RawSample = OPLL_calc(m_pOPLLInt);
-
+	uint32_t now = 0;
+	while (now < m_iOPLLTime) {
+		m_SynthVRC7.update(now++, OPLL_calc(m_pOPLLInt), &m_BlipVRC7);
 		// emu2413's per-channel output ranges -4095 to +4095 according to docs
 		// but through code-stepping, it peaks at around 2042?
-		for (int i = 0; i < 6; i++) {
+		for (int i = 0; i < 6; i++)
 			m_ChannelLevels[i].update(
-				(uint8_t)round(
-					255.0 * (OPLL_getchanvol(i) / 2042.0)
-				)
+				(uint8_t)(255.0 * (OPLL_getchanvol(i) / 2042.0) + 0.5)
 			);
-		}
-
-		// Apply direct volume, hacky workaround
-		int32_t Sample = static_cast<int32_t>(double(RawSample) * m_DirectVolume);
-
-		if (Sample > 32767)
-			Sample = 32767;
-		if (Sample < -32768)
-			Sample = -32768;
-
-		m_pBuffer[m_iBufferPtr++] = int16_t((Sample + LastSample) >> 1);
-		LastSample = Sample;
 	}
 
-	Output.mix_samples((blip_amplitude_t*)m_pBuffer, WantSamples);
+	m_BlipVRC7.end_frame(m_iOPLLTime);
 
-	m_iBufferPtr -= WantSamples;
+	ASSERT(size_t(m_BlipVRC7.samples_avail()) <= TempBuffer.size());
+	auto nsamp_read = m_BlipVRC7.read_samples(TempBuffer.data(), out_samp);
 
+	auto output_data = TempBuffer.subspan(0, nsamp_read);
+
+	Output.mix_samples(output_data.data(), (blip_nsamp_t)output_data.size());
+
+	m_iOPLLTime = 0;
 	m_iTime = 0;
 }
 
@@ -168,7 +152,7 @@ double CVRC7::GetFreq(int Channel) const		// // //
 	int Hi = m_pRegisterLogger->GetRegister(Channel | 0x20)->GetValue() & 0x0F;
 	Lo |= (Hi << 8) & 0x100;
 	Hi >>= 1;
-	return 49716. * Lo / (1 << (19 - Hi));
+	return (double)OPLL_SAMPLERATE * Lo / (1 << (19 - Hi));
 }
 
 int CVRC7::GetChannelLevel(int Channel)
@@ -187,16 +171,11 @@ int CVRC7::GetChannelLevelRange(int Channel) const
 
 void CVRC7::UpdateMixLevel(double v, bool UseSurveyMix)
 {
-	// The output of emu2413 is resampled. This means
-	// that the emulator output suffers no multiplex hiss and
-	// bit depth quantization.
 	// TODO: replace emu2413 with Nuked-OPLL for better multiplexing accuracy?
-
-	// hacky solution, since VRC7 uses asynchronous direct buffer writes
-	SetDirectVolume(v);
 	
 	// emu2413's maximum output ranges from -4095...4095
-	m_SynthVRC7.volume(v, UseSurveyMix ? 8191 : 10000);
+	// upon further testing, it's something like 2042 * 14
+	m_SynthVRC7.volume(v, UseSurveyMix ? 8192 : 10000);
 }
 
 void CVRC7::SetPatchSet(int PatchSelection, bool UseExternalOPLLChip, uint8_t* PatchSet)
