@@ -30,7 +30,7 @@ CS5B::CS5B() :
 {
 	// Set up the emulation core with parameters
 	// clock and rate will be updated in SetClockRate()
-	m_S5B = PSG_new(m_BlipS5B.clock_rate(), m_BlipS5B.clock_rate());
+	m_S5B = PSG_new(m_iClockrate, m_iClockrate);
 	// choose YM2149 mode
 	PSG_setClockDivider(m_S5B, 1);
 	PSG_setVolumeMode(m_S5B, 1);
@@ -44,7 +44,6 @@ void CS5B::Reset()
 	PSG_reset(m_S5B);
 
 	m_SynthS5B.clear();
-	m_BlipS5B.clear();
 }
 
 void CS5B::UpdateFilter(blip_eq_t eq)
@@ -54,7 +53,7 @@ void CS5B::UpdateFilter(blip_eq_t eq)
 
 void CS5B::SetClockRate(uint32_t Rate)
 {
-	m_BlipS5B.clock_rate(Rate);
+	m_iClockrate = Rate;
 	PSG_setClock(m_S5B, Rate);
 	PSG_setRate(m_S5B, Rate);
 }
@@ -206,5 +205,5 @@ int CS5B::GetChannelLevelRange(int Channel) const
 
 void CS5B::UpdateMixLevel(double v, bool UseSurveyMix)
 {
-	m_SynthS5B.volume(v, UseSurveyMix ? (255 + 255 + 255) : 1200);
+	m_SynthS5B.volume(v, UseSurveyMix ? (255 * 3) : 1200);
 }

@@ -56,10 +56,10 @@ private:
 	PSG *m_S5B;
 
 	// The audio buffer
-	Blip_Buffer	m_BlipS5B;
 	Blip_Synth<blip_good_quality> m_SynthS5B;
 
 	uint32_t m_iTime = 0;
+	uint32_t m_iClockrate = 0;
 
 	// Three channels for S5B.
 	ChannelLevelState<uint8_t> m_ChannelLevels[3];
