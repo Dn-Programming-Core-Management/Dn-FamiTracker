@@ -592,10 +592,11 @@ Dn-FamiTracker uses NSFPlay's mixe constants as reference, in millibels
 - S5B:	-250
 */
 constexpr double SURVEY_LEVEL_DB_CORRECTION[CHIP_LEVEL_COUNT]{
+//	0., 0., 0., 0., 0., 0., 0., 0.,
 	  0.0,  // APU1
-	 -0.12, // APU2
+	 -0.13, // APU2
 	 -4.33, // VRC6
-	  8.33, // VRC7
+	 -9.70, // VRC7
 	-16.11, // FDS
 	  0.0,  // MMC5
 	-16.44, // N163
@@ -615,13 +616,14 @@ by multiplying a factor into the chip's blip synth somewhere in source:
 	N163:	1.3f if single channel, else: (1.5f + (Channels - 1) / 1.5f)
 */
 constexpr double LEGACY_LEVEL_DB_CORRECTION[CHIP_LEVEL_COUNT]{
+	//0., 0., 0., 0., 0., 0., 0., 0.,
 	 0.0,   // APU1
-	-0.65,  // APU2
+	 0.40,  // APU2
 	12.15,  // VRC6
-	 9.72,  // VRC7; its own amplification is absolute
+	-6.57,  // VRC7; its own amplification is absolute
 	 4.43,  // FDS
-	 1.06,  // MMC5
-	 0.25,  // N163; further dynamically calculated
+	 0.00,  // MMC5
+	 0.26,  // N163; further dynamically calculated
 	 0.89   // S5B
 };
 
@@ -640,7 +642,7 @@ void CAPUConfig::SetChipLevel(chip_level_t Chip, double LeveldB, bool SurveyMix)
 		Mix += LEGACY_LEVEL_DB_CORRECTION[Chip];
 
 	// Convert dB to linear
-	double LevelLinear = pow(10, Mix / 20.0);
+	double LevelLinear = pow(10., Mix / 20.);
 
 	m_ChipLevels[Chip] = LevelLinear;
 }
