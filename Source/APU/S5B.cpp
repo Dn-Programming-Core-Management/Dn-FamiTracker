@@ -89,43 +89,6 @@ void CS5B::EndFrame(Blip_Buffer& Output, gsl::span<int16_t>)
 	m_iTime = 0;
 }
 
-// This function takes the 5B channel output from 0-255 and recovers the volume level for the meter
-uint8_t CS5B::output_to_level(int output) const
-{
-	switch (output) {
-//  output --> meter level
-	case 0x00: return 0x00;
-	case 0x01: return 0x01;
-	case 0x02: return 0x02;
-	case 0x03: 
-	case 0x04: return 0x03;
-	case 0x05:
-	case 0x06: return 0x04;
-	case 0x07:
-	case 0x09: return 0x05;
-	case 0x0B:
-	case 0x0D: return 0x06;
-	case 0x0F:
-	case 0x12: return 0x07;
-	case 0x16:
-	case 0x1A: return 0x08;
-	case 0x1F:
-	case 0x25: return 0x09;
-	case 0x2D:
-	case 0x35: return 0x0A;
-	case 0x3F:
-	case 0x4C: return 0x0B;
-	case 0x5A:
-	case 0x6A: return 0x0C;
-	case 0x7F:
-	case 0x97: return 0x0D;
-	case 0xB4:
-	case 0xD6: return 0x0E;
-	case 0xFF: return 0x0F;
-	}
-	return 0x00;
-}
-
 // based on FT 0.5.0 algorithm
 uint32_t CS5B::ClocksUntilLevelChange(uint32_t Time)
 {
@@ -162,9 +125,9 @@ void CS5B::Process(uint32_t Time, Blip_Buffer& Output)
 		int32_t out = PSG_calc(m_S5B);
 		m_SynthS5B.update(m_iTime + now, out, &blip_buf);
 
-		m_ChannelLevels[0].update(output_to_level(m_S5B->ch_out[0]));
-		m_ChannelLevels[1].update(output_to_level(m_S5B->ch_out[1]));
-		m_ChannelLevels[2].update(output_to_level(m_S5B->ch_out[2]));
+		m_ChannelLevels[0].update((uint8_t)m_S5B->ch_out[0]);
+		m_ChannelLevels[1].update((uint8_t)m_S5B->ch_out[1]);
+		m_ChannelLevels[2].update((uint8_t)m_S5B->ch_out[2]);
 	};
 
 	while (Time > now) {
@@ -200,7 +163,7 @@ int CS5B::GetChannelLevel(int Channel)
 
 int CS5B::GetChannelLevelRange(int Channel) const
 {
-	return 0x0F;
+	return 255;
 }
 
 void CS5B::UpdateMixLevel(double v, bool UseSurveyMix)

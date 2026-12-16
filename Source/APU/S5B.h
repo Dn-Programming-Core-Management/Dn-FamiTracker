@@ -47,8 +47,6 @@ public:
 	chan_id_t GetFirstChannelID() const override { return CHANID_S5B_CH1; };	//
 
 private:
-	// This function takes the 5B channel output from 0-255 and recovers the volume level for the meter
-	uint8_t output_to_level(int output) const;
 
 	uint32_t ClocksUntilLevelChange(uint32_t Time);
 
