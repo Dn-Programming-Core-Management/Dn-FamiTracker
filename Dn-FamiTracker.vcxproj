@@ -520,9 +520,9 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Source\APU\digital-sound-antiques\emu2149.c" />
-    <ClCompile Include="Source\APU\digital-sound-antiques\emu2413.c" />
     <ClCompile Include="Source\APU\nsfplay\xgm\devices\Sound\nes_mmc5.cpp" />
     <ClCompile Include="Source\APU\nsfplay\xgm\devices\Sound\nes_vrc6.cpp" />
+    <ClCompile Include="Source\APU\nukeykt\opll.c" />
     <ClCompile Include="Source\ConfigEmulation.cpp" />
     <ClCompile Include="Source\ConfigGUI.cpp" />
     <ClCompile Include="Source\APU\FDS.cpp" />
@@ -699,10 +699,10 @@
     <ClInclude Include="Source\APU\digital-sound-antiques\emu2149.h" />
     <ClInclude Include="Source\APU\nsfplay\xgm\devices\Sound\nes_mmc5.h" />
     <ClInclude Include="Source\APU\nsfplay\xgm\devices\Sound\nes_vrc6.h" />
+    <ClInclude Include="Source\APU\nukeykt\opll.h" />
     <ClInclude Include="Source\ConfigEmulation.h" />
     <ClInclude Include="Source\ConfigGUI.h" />
     <ClInclude Include="Source\APU\ChannelLevelState.h" />
-    <ClInclude Include="Source\APU\digital-sound-antiques\emu2413.h" />
     <ClInclude Include="Source\APU\FDS.h" />
     <ClInclude Include="Source\APU\mesen\BaseFdsChannel.h" />
     <ClInclude Include="Source\APU\mesen\FdsAudio.h" />

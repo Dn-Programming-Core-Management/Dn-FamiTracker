@@ -25,7 +25,11 @@
 #include "ChannelLevelState.h"
 #include "libsamplerate/include/samplerate.h"
 
-#include "digital-sound-antiques/emu2413.h"
+#include "nukeykt/opll.h"
+#include <queue>
+
+
+const size_t VRC7_WRITEBUF_SIZE = 65535;
 
 class CVRC7 : public CSoundChip {
 public:
@@ -50,7 +54,6 @@ public:
 	void UpdateMixLevel(double v, bool UseSurveyMix = false);
 
 	void SetPatchSet(int PatchSelection, bool UseExternalOPLLChip, uint8_t *PatchSet);
-	void UpdatePatchSet();
 
 	// Report some basic information about the chip
 	uint8_t GetChannelCount() const override { return 6; };						// TODO: Dynamically calculate this?
@@ -58,22 +61,32 @@ public:
 
 protected:
 	static const uint32_t OPLL_CLOCK;
-	static const uint32_t OPLL_SAMPLERATE;
+	static const double OPLL_SAMPLERATE;
 
 private:
-	OPLL		*m_pOPLLInt = NULL;
-	uint32_t	m_iTime;
-	// equivalent timebase to OPLL output samplerate (clock/72)
-	uint32_t	m_iOPLLTime;
-	uint32_t	m_iBufferPtr;
+	void UpdatePatchSet();
+	void ConvertPatchSet();
+	void QueueWrite(bool is_data, uint8_t data);
 
+	opll_t		m_NukedOPLL;
+	uint32_t	m_iTime;
+
+	uint32_t	m_iOPLLTime;	// equivalent time in OPLL_SAMPLERATE
+
+	// Nuked-OPLL processes writes at the same time as
+	// it processes clocks. We have to queue them.
+	struct opll_write {
+		bool is_data = 0;
+		uint8_t data = 0;
+	};
+
+	std::queue<opll_write> m_WriteQueue;
+	opll_write m_LastWrite;
+
+	uint32_t	m_iTimeToWrite;
 	uint8_t		m_iSoundReg = 0;
 
-	// Generate m_iOPLLTime samples in the same m_iTime frame period
-	double m_RateRatio;
-
-	// Account for any truncation error in sample generation
-	double m_AccError;
+	uint32_t m_OutputSamples;
 
 	// OPLL chip type
 	bool m_UseExternalOPLLChip = false;
@@ -82,8 +95,10 @@ private:
 	// pointer to document OPLL patchset
 	uint8_t* m_PatchSet = NULL;
 
-	// [0..8] corresponds to the 9 channels of the YM2413. Future support for percussion mode?
-	ChannelLevelState<uint8_t> m_ChannelLevels[9];
+	// [0..10] corresponds to the 11 channels of the YM2413.
+	// This accounts for a maximum of 6 melody channels and 5 rhythm channels in rhythm mode.
+	// Apparently VRC7 is permanently on rhythm mode, but the rhythm DAC is disconnected.
+	ChannelLevelState<int32_t> m_ChannelLevels[11];
 
 	// let its own blip buffer resample the audio
 	Blip_Buffer	m_BlipVRC7;

@@ -25,8 +25,26 @@
 #include "VRC7.h"
 #include "../RegisterState.h"		// // //
 
-const uint32_t CVRC7::OPLL_CLOCK = CAPU::BASE_FREQ_VRC7;	// Clock frequency
-const uint32_t CVRC7::OPLL_SAMPLERATE = uint32_t(OPLL_CLOCK / 72. + 0.5);
+
+const uint32_t CVRC7::OPLL_CLOCK = CAPU::BASE_FREQ_VRC7;
+const double CVRC7::OPLL_SAMPLERATE = OPLL_CLOCK / 4.;
+
+static constexpr int PatchsetToNuked[CAPU::OPLL_TONE_NUM] = {
+	opll_type_ds1001,
+	opll_type_custom,
+	opll_type_custom,
+	opll_type_custom,
+	opll_type_custom,
+	opll_type_custom,
+	opll_type_custom,
+	opll_type_ym2413,
+	opll_type_ymf281b,
+};
+
+// TODO: make a similar mapping for melody mode
+static constexpr int CycleToChannel[18]{
+	8, 7, 6, 7, 8, 7, 8, 6, 0, 1, 2, 7, 8, 9, 3, 4, 5, 9
+};
 
 CVRC7::CVRC7()
 {
@@ -39,23 +57,19 @@ CVRC7::CVRC7()
 
 CVRC7::~CVRC7()
 {
-	if (m_pOPLLInt != NULL) {
-		OPLL_delete(m_pOPLLInt);
-		m_pOPLLInt = NULL;
-	}
 }
 
 void CVRC7::Reset()
 {
 	m_BlipVRC7.clear();
 	m_SynthVRC7.clear();
-	m_iBufferPtr = 0;
 	m_iTime = 0;
 	m_iOPLLTime = 0;
-	if (m_pOPLLInt != NULL) {
-		UpdatePatchSet();
-		OPLL_reset(m_pOPLLInt);
-	}
+	m_OutputSamples = 0;
+	m_iTimeToWrite = 0;
+	m_WriteQueue = {};
+	m_LastWrite = {};
+	OPLL_Reset(&m_NukedOPLL, m_PatchSelection);
 }
 
 void CVRC7::UpdateFilter(blip_eq_t eq)
@@ -68,30 +82,19 @@ void CVRC7::UpdateFilter(blip_eq_t eq)
 
 void CVRC7::SetClockRate(uint32_t Rate)
 {
-	m_BlipVRC7.clock_rate(OPLL_SAMPLERATE);
-
-	m_RateRatio = (double)OPLL_SAMPLERATE/ (double)Rate;
-
-	m_AccError = 0.;
-
-	if (m_pOPLLInt != NULL) {
-		OPLL_delete(m_pOPLLInt);
-	}
-
-	// disable internal resampling
-	m_pOPLLInt = OPLL_new(OPLL_CLOCK, OPLL_SAMPLERATE);
-
-	OPLL_reset(m_pOPLLInt);
+	// Just for participation points, set the rate on our
+	// chip-specific blip_buffer like any other emu core
+	m_BlipVRC7.clock_rate((blip_ulong)(OPLL_SAMPLERATE+0.5));
 }
 
 void CVRC7::Write(uint16_t Address, uint8_t Value)
 {
 	switch (Address) {
 		case 0x9010:
-			m_iSoundReg = Value;
+			QueueWrite(false, Value);
 			break;
 		case 0x9030:
-			OPLL_writeReg(m_pOPLLInt, m_iSoundReg, Value);
+			QueueWrite(true, Value);
 			break;
 	}
 }
@@ -116,26 +119,50 @@ void CVRC7::Process(uint32_t Time, Blip_Buffer& Output)
 
 void CVRC7::EndFrame(Blip_Buffer& Output, gsl::span<int16_t> TempBuffer)
 {
-	// this ensures that the buffer will generate sufficient samples for
-	// reading later
-	auto out_samp = Output.count_samples(m_iTime);
-	m_iOPLLTime += m_BlipVRC7.count_clocks(out_samp);
+	// We have to generate exactly the same amount of samples to ensure we
+	// don't overfill or underfill the main Blip_Buffer's buffer and cause
+	// crackling.
+	m_iOPLLTime += m_BlipVRC7.count_clocks(
+		Output.count_samples(m_iTime)
+	);
 
 	uint32_t now = 0;
 	while (now < m_iOPLLTime) {
-		m_SynthVRC7.update(now++, OPLL_calc(m_pOPLLInt), &m_BlipVRC7);
-		// emu2413's per-channel output ranges -4095 to +4095 according to docs
-		// but through code-stepping, it peaks at around 2042?
-		for (int i = 0; i < 6; i++)
-			m_ChannelLevels[i].update(
-				(uint8_t)(255.0 * (OPLL_getchanvol(i) / 2042.0) + 0.5)
-			);
+		// write queue index
+		if (!m_WriteQueue.empty())
+			m_LastWrite = m_WriteQueue.front();
+
+		// melody and rhythm
+		int32_t raw_sample[2];
+		OPLL_Clock(&m_NukedOPLL, raw_sample);
+
+		// As we clock the output, we must also process writes.
+		// It's like this in hardware but that doesn't make it any better.
+		if (!m_WriteQueue.empty() && m_iTimeToWrite == 0) {
+			OPLL_Write(&m_NukedOPLL, m_LastWrite.is_data, m_LastWrite.data);
+			// if written data, wait 84 XTAL cycles
+			// otherwise, wait 12 XTAL cycles
+			if (m_LastWrite.is_data)
+				m_iTimeToWrite += 84 / 4;
+			else
+				m_iTimeToWrite += 12 / 4;
+			m_WriteQueue.pop();
+		}
+
+		int32_t mix = raw_sample[0] + raw_sample[1];
+
+		m_SynthVRC7.update(now, mix, &m_BlipVRC7);
+		m_ChannelLevels[CycleToChannel[m_NukedOPLL.cycles]].update(
+			mix
+		);
+		now++;
+		if (m_iTimeToWrite > 0) m_iTimeToWrite--;
 	}
 
 	m_BlipVRC7.end_frame(m_iOPLLTime);
 
 	ASSERT(size_t(m_BlipVRC7.samples_avail()) <= TempBuffer.size());
-	auto nsamp_read = m_BlipVRC7.read_samples(TempBuffer.data(), out_samp);
+	auto nsamp_read = m_BlipVRC7.read_samples(TempBuffer.data(), m_BlipVRC7.samples_avail());
 
 	auto output_data = TempBuffer.subspan(0, nsamp_read);
 
@@ -152,7 +179,7 @@ double CVRC7::GetFreq(int Channel) const		// // //
 	int Hi = m_pRegisterLogger->GetRegister(Channel | 0x20)->GetValue() & 0x0F;
 	Lo |= (Hi << 8) & 0x100;
 	Hi >>= 1;
-	return (double)OPLL_SAMPLERATE * Lo / (1 << (19 - Hi));
+	return (OPLL_SAMPLERATE / 18.)*Lo / (1 << (19 - Hi));
 }
 
 int CVRC7::GetChannelLevel(int Channel)
@@ -166,21 +193,18 @@ int CVRC7::GetChannelLevel(int Channel)
 
 int CVRC7::GetChannelLevelRange(int Channel) const
 {
-	return 255;
+	return 512;
 }
 
 void CVRC7::UpdateMixLevel(double v, bool UseSurveyMix)
 {
-	// TODO: replace emu2413 with Nuked-OPLL for better multiplexing accuracy?
-	
-	// emu2413's maximum output ranges from -4095...4095
-	// upon further testing, it's something like 2042 * 14
-	m_SynthVRC7.volume(v, UseSurveyMix ? 8192 : 10000);
+	// output range is -256 to 256
+	m_SynthVRC7.volume(v, 512);
 }
 
 void CVRC7::SetPatchSet(int PatchSelection, bool UseExternalOPLLChip, uint8_t* PatchSet)
 {
-	m_PatchSelection = PatchSelection;
+	m_PatchSelection = PatchsetToNuked[PatchSelection];
 	m_UseExternalOPLLChip = UseExternalOPLLChip;
 	m_PatchSet = PatchSet;
 	UpdatePatchSet();
@@ -188,13 +212,30 @@ void CVRC7::SetPatchSet(int PatchSelection, bool UseExternalOPLLChip, uint8_t* P
 
 void CVRC7::UpdatePatchSet()
 {
-	if (m_pOPLLInt != NULL) {
-		// update patchset and OPLL type
-		OPLL_setChipType(m_pOPLLInt, ((m_UseExternalOPLLChip || m_PatchSelection > 6) ? 0 : 1));
+	ConvertPatchSet();
+	//if (m_pOPLLInt != NULL) {
+	//	// update patchset and OPLL type
+	//	OPLL_setChipType(m_pOPLLInt, ((m_UseExternalOPLLChip || m_PatchSelection > 6) ? 0 : 1));
 
-		if (m_UseExternalOPLLChip && m_PatchSet != NULL)
-			OPLL_setPatch(m_pOPLLInt, m_PatchSet);
-		else
-			OPLL_resetPatch(m_pOPLLInt, m_PatchSelection);
-	}
+	//	if (m_UseExternalOPLLChip && m_PatchSet != NULL)
+	//		OPLL_setPatch(m_pOPLLInt, m_PatchSet);
+	//	else
+	//		OPLL_resetPatch(m_pOPLLInt, m_PatchSelection);
+	//}
+}
+
+void CVRC7::ConvertPatchSet()
+{
+	//TODO: port patches to nuked-opll format
+	// look into opll_patch_t
+	// m_NukedOPLL
+}
+
+// based on Perkka's implementation in Mesen-X
+// but we instead write all data asap
+void CVRC7::QueueWrite(bool is_data, uint8_t data)
+{
+	m_WriteQueue.push({
+		is_data, data
+	});
 }
