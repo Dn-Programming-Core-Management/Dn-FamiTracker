@@ -596,7 +596,7 @@ constexpr double SURVEY_LEVEL_DB_CORRECTION[CHIP_LEVEL_COUNT]{
 	  0.0,  // APU1
 	 -0.13, // APU2
 	 -4.33, // VRC6
-	 -9.70, // VRC7
+	  9.35, // VRC7
 	-16.11, // FDS
 	  0.0,  // MMC5
 	-16.44, // N163
@@ -620,7 +620,7 @@ constexpr double LEGACY_LEVEL_DB_CORRECTION[CHIP_LEVEL_COUNT]{
 	 0.0,   // APU1
 	 0.40,  // APU2
 	12.15,  // VRC6
-	-6.57,  // VRC7; its own amplification is absolute
+	10.75,  // VRC7; its own amplification is absolute
 	 4.43,  // FDS
 	 0.00,  // MMC5
 	 0.26,  // N163; further dynamically calculated
