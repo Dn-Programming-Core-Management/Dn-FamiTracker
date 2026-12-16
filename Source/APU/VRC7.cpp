@@ -27,7 +27,7 @@
 
 
 const uint32_t CVRC7::OPLL_CLOCK = CAPU::BASE_FREQ_VRC7;
-const double CVRC7::OPLL_SAMPLERATE = OPLL_CLOCK / 4.;
+const double CVRC7::OPLL_SAMPLERATE = OPLL_CLOCK / 4. / 18.;
 
 static constexpr int PatchsetToNuked[CAPU::OPLL_TONE_NUM] = {
 	opll_type_ds1001,
@@ -122,47 +122,50 @@ void CVRC7::EndFrame(Blip_Buffer& Output, gsl::span<int16_t> TempBuffer)
 	// We have to generate exactly the same amount of samples to ensure we
 	// don't overfill or underfill the main Blip_Buffer's buffer and cause
 	// crackling.
-	m_iOPLLTime += m_BlipVRC7.count_clocks(
-		Output.count_samples(m_iTime)
-	);
+	auto out_samples = Output.count_samples(m_iTime);
+	m_iOPLLTime += m_BlipVRC7.count_clocks(out_samples);
+
 
 	uint32_t now = 0;
 	while (now < m_iOPLLTime) {
-		// write queue index
-		if (!m_WriteQueue.empty())
-			m_LastWrite = m_WriteQueue.front();
+		int32_t mix = 0;
+		for (int i = 0; i < 18; i++) {
+			// write queue index
+			if (!m_WriteQueue.empty())
+				m_LastWrite = m_WriteQueue.front();
 
-		// melody and rhythm
-		int32_t raw_sample[2];
-		OPLL_Clock(&m_NukedOPLL, raw_sample);
+			// melody and rhythm
+			int32_t raw_sample[2];
+			OPLL_Clock(&m_NukedOPLL, raw_sample);
 
-		// As we clock the output, we must also process writes.
-		// It's like this in hardware but that doesn't make it any better.
-		if (!m_WriteQueue.empty() && m_iTimeToWrite == 0) {
-			OPLL_Write(&m_NukedOPLL, m_LastWrite.is_data, m_LastWrite.data);
-			// if written data, wait 84 XTAL cycles
-			// otherwise, wait 12 XTAL cycles
-			if (m_LastWrite.is_data)
-				m_iTimeToWrite += 84 / 4;
-			else
-				m_iTimeToWrite += 12 / 4;
-			m_WriteQueue.pop();
+			// As we clock the output, we must also process writes.
+			// It's like this in hardware but that doesn't make it any better.
+			if (!m_WriteQueue.empty() && m_iTimeToWrite == 0) {
+				OPLL_Write(&m_NukedOPLL, m_LastWrite.is_data, m_LastWrite.data);
+				// if written data, wait 84 XTAL cycles
+				// otherwise, wait 12 XTAL cycles
+				if (m_LastWrite.is_data)
+					m_iTimeToWrite += 84 / 4;
+				else
+					m_iTimeToWrite += 12 / 4;
+				m_WriteQueue.pop();
+			}
+
+			mix += raw_sample[0] + raw_sample[1];
+			m_ChannelLevels[CycleToChannel[m_NukedOPLL.cycles]].update(
+				raw_sample[0] + raw_sample[1]
+			);
+			if (m_iTimeToWrite > 0) m_iTimeToWrite--;
 		}
 
-		int32_t mix = raw_sample[0] + raw_sample[1];
-
 		m_SynthVRC7.update(now, mix, &m_BlipVRC7);
-		m_ChannelLevels[CycleToChannel[m_NukedOPLL.cycles]].update(
-			mix
-		);
 		now++;
-		if (m_iTimeToWrite > 0) m_iTimeToWrite--;
 	}
 
 	m_BlipVRC7.end_frame(m_iOPLLTime);
 
 	ASSERT(size_t(m_BlipVRC7.samples_avail()) <= TempBuffer.size());
-	auto nsamp_read = m_BlipVRC7.read_samples(TempBuffer.data(), m_BlipVRC7.samples_avail());
+	auto nsamp_read = m_BlipVRC7.read_samples(TempBuffer.data(), out_samples);
 
 	auto output_data = TempBuffer.subspan(0, nsamp_read);
 
@@ -179,7 +182,7 @@ double CVRC7::GetFreq(int Channel) const		// // //
 	int Hi = m_pRegisterLogger->GetRegister(Channel | 0x20)->GetValue() & 0x0F;
 	Lo |= (Hi << 8) & 0x100;
 	Hi >>= 1;
-	return (OPLL_SAMPLERATE / 18.)*Lo / (1 << (19 - Hi));
+	return OPLL_SAMPLERATE * Lo / (1 << (19 - Hi));
 }
 
 int CVRC7::GetChannelLevel(int Channel)
@@ -199,7 +202,7 @@ int CVRC7::GetChannelLevelRange(int Channel) const
 void CVRC7::UpdateMixLevel(double v, bool UseSurveyMix)
 {
 	// output range is -256 to 256
-	m_SynthVRC7.volume(v, 512);
+	m_SynthVRC7.volume(v, 512*18);
 }
 
 void CVRC7::SetPatchSet(int PatchSelection, bool UseExternalOPLLChip, uint8_t* PatchSet)
