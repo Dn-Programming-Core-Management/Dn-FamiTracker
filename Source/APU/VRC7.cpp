@@ -31,12 +31,12 @@ const double CVRC7::OPLL_SAMPLERATE = OPLL_CLOCK / 4. / 18.;
 
 static constexpr int PatchsetToNuked[CAPU::OPLL_TONE_NUM] = {
 	opll_type_ds1001,
-	opll_type_custom,
-	opll_type_custom,
-	opll_type_custom,
-	opll_type_custom,
-	opll_type_custom,
-	opll_type_custom,
+	opll_type_ds1001,
+	opll_type_ds1001,
+	opll_type_ds1001,
+	opll_type_ds1001,
+	opll_type_ds1001,
+	opll_type_ds1001,
 	opll_type_ym2413,
 	opll_type_ymf281b,
 };
@@ -69,7 +69,7 @@ void CVRC7::Reset()
 	m_iTimeToWrite = 0;
 	m_WriteQueue = {};
 	m_LastWrite = {};
-	OPLL_Reset(&m_NukedOPLL, m_PatchSelection);
+	ResetPatches();
 }
 
 void CVRC7::UpdateFilter(blip_eq_t eq)
@@ -210,35 +210,100 @@ void CVRC7::SetPatchSet(int PatchSelection, bool UseExternalOPLLChip, uint8_t* P
 	m_PatchSelection = PatchsetToNuked[PatchSelection];
 	m_UseExternalOPLLChip = UseExternalOPLLChip;
 	m_PatchSet = PatchSet;
-	UpdatePatchSet();
+	ResetPatches();
 }
 
-void CVRC7::UpdatePatchSet()
-{
-	ConvertPatchSet();
-	//if (m_pOPLLInt != NULL) {
-	//	// update patchset and OPLL type
-	//	OPLL_setChipType(m_pOPLLInt, ((m_UseExternalOPLLChip || m_PatchSelection > 6) ? 0 : 1));
 
-	//	if (m_UseExternalOPLLChip && m_PatchSet != NULL)
-	//		OPLL_setPatch(m_pOPLLInt, m_PatchSet);
-	//	else
-	//		OPLL_resetPatch(m_pOPLLInt, m_PatchSelection);
-	//}
-}
-
-void CVRC7::ConvertPatchSet()
-{
-	//TODO: port patches to nuked-opll format
-	// look into opll_patch_t
-	// m_NukedOPLL
-}
-
-// based on Perkka's implementation in Mesen-X
-// but we instead write all data asap
 void CVRC7::QueueWrite(bool is_data, uint8_t data)
 {
 	m_WriteQueue.push({
 		is_data, data
 	});
+}
+
+void CVRC7::ResetPatches()
+{
+	auto patch_select = m_PatchSelection;
+	// external OPLL implies YM2413 type
+	if (m_UseExternalOPLLChip) patch_select = opll_type_ym2413;
+
+	// Reset before setting the patches
+	OPLL_Reset(&m_NukedOPLL, patch_select);
+
+	m_NukedPatchData = {};
+
+	if (m_PatchSet == nullptr) return;
+
+	for (auto i = 0; i < opll_patch_max; i++) {
+		opll_patch_t *patch = &m_NukedPatchData.at(i);
+		
+		int patch_idx = 1;
+		int r_strip = 0;
+
+		// rhythm patches are frustratingly striped
+		switch (i) {
+			case 0x10: patch_idx = 16; r_strip = 1; break;
+			case 0x11: patch_idx = 17; r_strip = 1; break;
+			case 0x12: patch_idx = 18; r_strip = 1; break;
+			case 0x13: patch_idx = 16; r_strip = 0; break;
+			case 0x14: patch_idx = 17; r_strip = 0; break;
+			case 0x15: patch_idx = 18; r_strip = 0; break;
+			default: patch_idx = i+1; break;
+		}
+
+		uint8_t *patchhex = &m_PatchSet[patch_idx*8];
+
+		// total level
+		patch->tl = patchhex[2] & 0x3f;
+		// waveform select (mod, car)
+		patch->dc = (patchhex[3] >> 4) & 1;
+		patch->dm = (patchhex[3] >> 3) & 1;
+		// feedback level (mod)
+		patch->fb = patchhex[3] & 0x7;
+		// tremolo enable (mod, car)
+		patch->am[0] = (patchhex[0] >> 7) & 1;
+		patch->am[1] = (patchhex[1] >> 7) & 1;
+		// vibrato enable (mod, car)
+		patch->vib[0] = (patchhex[0] >> 6) & 1;
+		patch->vib[1] = (patchhex[1] >> 6) & 1;
+		// env gen type (mod, car)
+		patch->et[0] = (patchhex[0] >> 5) & 1;
+		patch->et[1] = (patchhex[1] >> 5) & 1;
+		// key scale rate (mod, car)
+		patch->ksr[0] = (patchhex[0] >> 4) & 1;
+		patch->ksr[1] = (patchhex[1] >> 4) & 1;
+		// MULT (mod, car)
+		patch->multi[0] = patchhex[0] & 0xf;
+		patch->multi[1] = patchhex[1] & 0xf;
+		// key scale rate (mod, car)
+		patch->ksl[0] = (patchhex[2] >> 6) & 0x3;
+		patch->ksl[1] = (patchhex[3] >> 6) & 0x3;
+		// attack rate (mod, car)
+		patch->ar[0] = (patchhex[4] >> 4) & 0xf;
+		patch->ar[1] = (patchhex[5] >> 4) & 0xf;
+		// decay rate (mod, car)
+		patch->dr[0] = patchhex[4] & 0xf;
+		patch->dr[1] = patchhex[5] & 0xf;
+		// sustain level (mod, car)
+		patch->sl[0] = (patchhex[6] >> 4) & 0xf;
+		patch->sl[1] = (patchhex[7] >> 4) & 0xf;
+		// release rate (mod, car)
+		patch->rr[0] = patchhex[6] & 0xf;
+		patch->rr[1] = patchhex[7] & 0xf;
+
+		if (i >= 15) {
+			patch->am[r_strip] = 0;
+			patch->vib[r_strip] = 0;
+			patch->et[r_strip] = 0;
+			patch->ksr[r_strip] = 0;
+			patch->multi[r_strip] = 0;
+			patch->ksl[r_strip] = 0;
+			patch->ar[r_strip] = 0;
+			patch->dr[r_strip] = 0;
+			patch->sl[r_strip] = 0;
+			patch->rr[r_strip] = 0;
+		}
+	}
+
+	m_NukedOPLL.patchrom = m_NukedPatchData.data();
 }

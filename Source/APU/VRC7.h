@@ -64,9 +64,11 @@ protected:
 	static const double OPLL_SAMPLERATE;
 
 private:
-	void UpdatePatchSet();
-	void ConvertPatchSet();
+	// Queue any writes later to Process()
+	// Nuked-OPLL requires that writes have to be processed as its clocked
 	void QueueWrite(bool is_data, uint8_t data);
+	// resets Nuked-OPLL, and modifies the patches
+	void ResetPatches();
 
 	opll_t		m_NukedOPLL;
 	uint32_t	m_iTime;
@@ -88,12 +90,16 @@ private:
 
 	uint32_t m_OutputSamples;
 
-	// OPLL chip type
+	// Signifies that the patchset originates from the user
+	// Must always be a YM2413 type.
 	bool m_UseExternalOPLLChip = false;
-	// default OPLL patchset
+	// default OPLL patchset. Doesn't do much since we always load from the module's patchset
+	// but it declares the emulation type for Nuked-OPLL.
 	int m_PatchSelection = 0;
 	// pointer to document OPLL patchset
 	uint8_t* m_PatchSet = NULL;
+
+	std::array<opll_patch_t, opll_patch_max> m_NukedPatchData;
 
 	// [0..10] corresponds to the 11 channels of the YM2413.
 	// This accounts for a maximum of 6 melody channels and 5 rhythm channels in rhythm mode.
