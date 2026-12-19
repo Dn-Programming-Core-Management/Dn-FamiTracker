@@ -79,7 +79,7 @@
 
 //#define LINEAR_MIXING
 
-static const float LEVEL_FALL_OFF_RATE = 0.6f;
+static const float LEVEL_FALL_OFF_RATE = 0.04f;
 static const int   LEVEL_FALL_OFF_DELAY = 3;
 
 CMixer::CMixer(CAPU* Parent)
@@ -264,19 +264,19 @@ int CMixer::SamplesAvail() const
 	return (int)BlipBuffer.samples_avail();
 }
 
-static int get_channel_level(CSoundChip& chip, int channel) {
-	int max = chip.GetChannelLevelRange(channel);
-	int level = chip.GetChannelLevel(channel);
+static double get_channel_level(CSoundChip& chip, int channel) {
+	double max = chip.GetChannelLevelRange(channel);
+	double level = chip.GetChannelLevel(channel);
 
 	// Clip out-of-bounds levels to the maximum allowed on the meter.
 	level = min(level, max);
 
-	int out = level * 16 / (max + 1);
-	ASSERT(0 <= out && out <= 15);
+	double out = level / max;
+	ASSERT(0.0 <= out && out <= 1.0);
 
 	// Ensure that the division process never clips small levels to 0.
-	if (level > 0 && out <= 0) {
-		out = 1;
+	if (level > 0. && out <= 0.) {
+		out = 1./15.;
 	}
 	return out;
 }
@@ -314,32 +314,22 @@ void CMixer::FinishBuffer(int t)
 // Mixing
 //
 
-void CMixer::AddValue(int ChanID, int Chip, int Value, int AbsValue, int FrameCycles)
-{
-	// Add sound to mixer
-	//
-
-	int Delta = Value - m_iChannels[ChanID];
-	StoreChannelLevel(ChanID, AbsValue);
-	m_iChannels[ChanID] = Value;
-}
-
 int CMixer::ReadBuffer(void *Buffer)
 {
 	return BlipBuffer.read_samples((blip_amplitude_t*)Buffer, BlipBuffer.samples_avail());
 }
 
-int32_t CMixer::GetChanOutput(uint8_t Chan) const
+double CMixer::GetChanOutput(uint8_t Chan) const
 {
-	return (int32_t)m_fChannelLevels[Chan];
+	return m_fChannelLevels[Chan];
 }
 
-void CMixer::StoreChannelLevel(int Channel, int Value)
+void CMixer::StoreChannelLevel(int Channel, double Value)
 {
-	int AbsVol = abs(Value);
+	float AbsVol = abs((float)Value);
 
-	if (float(AbsVol) >= m_fChannelLevels[Channel]) {
-		m_fChannelLevels[Channel] = float(AbsVol);
+	if (AbsVol >= m_fChannelLevels[Channel]) {
+		m_fChannelLevels[Channel] = AbsVol;
 		m_iChanLevelFallOff[Channel] = LEVEL_FALL_OFF_DELAY;
 	}
 }

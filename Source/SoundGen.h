@@ -211,7 +211,13 @@ public:
 	void		 EvaluateGlobalEffects(stChanNote *NoteData, int EffColumns);
 
 	stDPCMState	 GetDPCMState() const;
-	int			 GetChannelVolume(int Channel) const;		// // //
+
+
+	/*!	\brief Obtains the given channel's "VU" level. Multiply by 0xF for
+	*	volume meter processing.
+	*	\return The channel's "VU" level ranging from from 0.0 to 1.0
+	*/
+	double GetChannelVolume(int Channel) const;		// // //
 
 	// Rendering
 	bool		 RenderToFile(LPTSTR pFile, render_end_t SongEndType, int SongEndParam, int Track);

@@ -103,7 +103,8 @@ int CVRC6::GetChannelLevel(int Channel)
 
 int CVRC6::GetChannelLevelRange(int Channel) const
 {
-	return 15;
+	//     Pulse volumes       Sawtooth volume
+	return Channel <= 1 ? 15 : 31;
 }
 
 void CVRC6::UpdateMixLevel(double v, bool UseSurveyMix)

@@ -1067,7 +1067,7 @@ int CChannelHandler::GetVolume() const
 
 int CChannelHandler::GetChannelVolume() const		// // //
 {
-	return m_iVolume;
+	return this->CalculateVolume();
 }
 
 void CChannelHandler::SetDutyPeriod(int Duty)

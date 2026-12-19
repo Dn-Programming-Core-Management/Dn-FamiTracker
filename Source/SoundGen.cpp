@@ -2136,11 +2136,18 @@ stDPCMState CSoundGen::GetDPCMState() const
 	return State;
 }
 
-int CSoundGen::GetChannelVolume(int Channel) const
+
+double CSoundGen::GetChannelVolume(int Channel) const
 {
-	if (!m_pChannels[Channel])
+	// I'm guessing Hertz added this as a helper function for the pattern
+	// editor register view, specifically the volume-frequency visualizer
+	// at SHA bd0c02860a6ac36d5f4f5f21857d5ee689ca26fc.
+	// This ended up not being used, but I'm repurposing it to return the
+	// raw channel level from ChannelLevelState.
+	// - Persune
+	if (!m_pAPU)
 		return 0;
-	return m_pChannels[Channel]->GetChannelVolume();
+	return m_pAPU->GetVol(Channel);
 }
 
 void CSoundGen::PlayNote(int Channel, stChanNote *NoteData, int EffColumns)
@@ -2576,7 +2583,9 @@ void CSoundGen::PlayChannelNotes()
 		m_pChannels[Index]->SetPitch(Pitch);
 
 		// Update volume meters
-		m_pTrackerChannels[Index]->SetVolumeMeter(m_pAPU->GetVol(m_pTrackerChannels[Index]->GetID()));
+		m_pTrackerChannels[Index]->SetVolumeMeter(
+			int(m_pAPU->GetVol(m_pTrackerChannels[Index]->GetID()) * 0xF)
+		);
 	}
 
 	// Instrument sequence visualization

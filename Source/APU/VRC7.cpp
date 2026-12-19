@@ -129,6 +129,7 @@ void CVRC7::EndFrame(Blip_Buffer& Output, gsl::span<int16_t> TempBuffer)
 	uint32_t now = 0;
 	while (now < m_iOPLLTime) {
 		int32_t mix = 0;
+		// fold down MUX'ed output into a single sample
 		for (int i = 0; i < 18; i++) {
 			// write queue index
 			if (!m_WriteQueue.empty())

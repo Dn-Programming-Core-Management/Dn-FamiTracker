@@ -142,8 +142,6 @@ public:
 	~CMixer();
 
 	void	ExternalSound(int Chip);
-
-	void	AddValue(int ChanID, int Chip, int Value, int AbsValue, int FrameCycles);
 	void	SetMixing(MixerConfig cfg) {
 		m_MixerConfig = cfg;
 	}
@@ -158,15 +156,17 @@ public:
 	}
 	void	SetClockRate(uint32_t Rate);
 	void	ClearBuffer();
-	void FinishBuffer(int t);
+	void	FinishBuffer(int t);
 	int		SamplesAvail() const;
-	void	MixSamples(blip_amplitude_t *pBuffer, uint32_t Count);
-	uint32_t	GetMixSampleCount(int t) const;
 
-	void	AddSample(int ChanID, int Value);
 	int		ReadBuffer(void *Buffer);
 
-	int32_t	GetChanOutput(uint8_t Chan) const;
+	/*!	\brief Obtains the given channel's "VU" level. Multiply by 0xF for
+	*	volume meter processing.
+	*	\return The channel's "VU" level ranging from from 0.0 to 1.0
+	*/
+	double	GetChanOutput(uint8_t Chan) const;
+
 	void	SetChipLevel(chip_level_t Chip, double Level);
 	uint32_t	ResampleDuration(uint32_t Time) const;
 
@@ -174,7 +174,7 @@ public:
 	void	SetMeterDecayRate(int Rate);		// // // 050B
 
 private:
-	void StoreChannelLevel(int Channel, int Value);
+	void StoreChannelLevel(int Channel, double Value);
 	void ClearChannelLevels();
 
 	float GetAttenuation(bool UseSurveyMix) const;

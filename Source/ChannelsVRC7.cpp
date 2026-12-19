@@ -347,8 +347,8 @@ void CVRC7Channel::RegWrite(unsigned char Reg, unsigned char Value)
 	// In the NSF driver, we wait 12 XTAL cycles after address write
 	// and 84 XTAL cycles after data write
 	// in M2 terms, it's 6 and 42 cycles respectively.
-	// since there is no way to communicate this to the emu core,
-	// we also clock the same amount of time there.
+	// We give some overhead for CVRC7 to catch up, as it will also
+	// implement the write delays there.
 	WriteRegister(0x9010, Reg);
 	AddCycles(6);
 	WriteRegister(0x9030, Value);

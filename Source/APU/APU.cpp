@@ -398,7 +398,7 @@ uint8_t CAPU::Read(uint16_t Address)
 
 // Expansion for famitracker
 
-int32_t CAPU::GetVol(uint8_t Chan) const	
+double CAPU::GetVol(uint8_t Chan) const
 {
 	return m_pMixer->GetChanOutput(Chan);
 }
