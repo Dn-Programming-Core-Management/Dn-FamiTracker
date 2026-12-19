@@ -56,6 +56,5 @@ private:
 	uint32_t m_iTime = 0;
 
 	// Channel levels for the pulses
-	// The sawtooth channel is calculated separately and directly from the register value.
-	ChannelLevelState<uint8_t> m_ChannelLevels[2];
+	ChannelLevelState<uint8_t> m_ChannelLevels[3];
 };

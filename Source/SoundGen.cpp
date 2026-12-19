@@ -2144,6 +2144,9 @@ double CSoundGen::GetChannelVolume(int Channel) const
 	// at SHA bd0c02860a6ac36d5f4f5f21857d5ee689ca26fc.
 	// This ended up not being used, but I'm repurposing it to return the
 	// raw channel level from ChannelLevelState.
+	//
+	// TODO: CTrackerChannel also retrieves the volume meter state but only after
+	// it's quantized to 15 levels. Should we unify them?
 	// - Persune
 	if (!m_pAPU)
 		return 0;

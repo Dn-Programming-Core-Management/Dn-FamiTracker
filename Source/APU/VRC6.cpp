@@ -18,6 +18,7 @@
 ** along with this program. If not, see https://www.gnu.org/licenses/.
 */
 
+#include "../stdafx.h"
 #include "APU.h"
 #include "VRC6.h"
 #include "../RegisterState.h"
@@ -75,10 +76,9 @@ void CVRC6::Process(uint32_t Time, Blip_Buffer& Output)
 		m_VRC6.Render(out);
 		m_SynthVRC6.update(m_iTime + now, out[0], &blip_buf);
 
-		assert(out[0] >= -(15 + 15 + 31));
-
 		m_ChannelLevels[0].update(m_VRC6.out[0]);
 		m_ChannelLevels[1].update(m_VRC6.out[1]);
+		m_ChannelLevels[2].update(m_VRC6.out[2]);
 	};
 
 	while (now < Time) {
@@ -97,8 +97,11 @@ double CVRC6::GetFreq(int Channel) const		// // //
 
 int CVRC6::GetChannelLevel(int Channel)
 {
-	//     Pulse volumes                                        Sawtooth volume
-	return Channel <= 1 ? m_ChannelLevels[Channel].getLevel() : m_VRC6.volume[2] >> 1;
+	ASSERT(0 <= Channel && Channel < 3);
+	if (0 <= Channel && Channel < 3) {
+		return m_ChannelLevels[Channel].getLevel();
+	}
+	return 0;
 }
 
 int CVRC6::GetChannelLevelRange(int Channel) const
