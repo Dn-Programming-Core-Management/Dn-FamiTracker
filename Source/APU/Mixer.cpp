@@ -204,14 +204,18 @@ void CMixer::RecomputeEmuMixState()
 	);
 
 	// Update per-chip filtering and emulation
-	chipN163.UpdateN163Filter(m_MixerConfig.N163Lowpass, m_EmulatorConfig.N163DisableMultiplexing);
+	chipN163.UpdateN163Filter(
+		m_MixerConfig.N163Lowpass,
+		m_EmulatorConfig.N163DisableMultiplexing,
+		m_MixerConfig.N163Channels
+	);
 	chipFDS.UpdateFDSFilter(m_MixerConfig.FDSLowpass);
 
 	// Update the patch ROM for the VRC7 chip
 	ASSERT(!m_EmulatorConfig.UseOPLLPatchBytes.empty());
 	ASSERT(m_EmulatorConfig.UseOPLLPatchBytes.size() == 19 * 8);
 
-	chipVRC7.UpdatePatchSet(
+	chipVRC7.SetPatchSet(
 		m_EmulatorConfig.UseOPLLPatchSet,
 		m_EmulatorConfig.UseOPLLExt,
 		&m_EmulatorConfig.UseOPLLPatchBytes[0]);

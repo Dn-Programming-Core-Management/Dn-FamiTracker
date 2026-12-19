@@ -1321,19 +1321,46 @@ bool CFamiTrackerDoc::WriteBlock_Patterns(CDocumentFile *pDocFile, const int Ver
 					for (unsigned y = 0; y < PatternLen; y++) {
 						if (!m_pTracks[t]->IsCellFree(i, x, y)) {
 							Note = m_pTracks[t]->GetPatternData(i, x, y);		// // //
-							// AssertFileData(Note, "Cannot create note");
-							pDocFile->WriteBlockInt(y);
+							AssertFileData(Note, "Cannot create note");
+							pDocFile->WriteBlockInt(
+								AssertRange(y, 0U, 0xFFU, "Row index")
+							);
 
-							pDocFile->WriteBlockChar(Note->Note);
-							pDocFile->WriteBlockChar(Note->Octave);
-							pDocFile->WriteBlockChar(Note->Instrument);
-							pDocFile->WriteBlockChar(Note->Vol);
+							pDocFile->WriteBlockChar(
+								AssertRange<MODULE_ERROR_STRICT>(
+									Note->Note, NONE, ECHO, "Note value"
+								)
+							);
+							pDocFile->WriteBlockChar(
+								AssertRange<MODULE_ERROR_STRICT>(
+									Note->Octave, 0U, uint8_t(OCTAVE_RANGE - 1), "Octave value"
+								)
+							);
+							pDocFile->WriteBlockChar(
+								AssertRange<MODULE_ERROR_STRICT>(
+									Note->Instrument, 0U, (uint8_t)m_pInstrumentManager->MAX_INSTRUMENTS, "Instrument index"
+								)
+							);
+							pDocFile->WriteBlockChar(
+								AssertRange<MODULE_ERROR_STRICT>(
+									Note->Vol, 0U, (uint8_t)MAX_VOLUME, "Channel volume"
+								)
+							);
 
 							int EffColumns = (m_pTracks[t]->GetEffectColumnCount(i) + 1);
 
 							for (int n = 0; n < EffColumns; n++) {
-								// write 0CC effect type order as FamiTracker 0.5.0 beta+ effect type order
-								pDocFile->WriteBlockChar(EFF_CONVERSION_050.second[Note->EffNumber[n]]);		// // // 050B
+								uint8_t number = Note->EffNumber[n];
+								if (number < EF_COUNT) {
+									// write 0CC effect type order as FamiTracker 0.5.0 beta+ effect type order
+									pDocFile->WriteBlockChar(EFF_CONVERSION_050.second[number]);
+								}
+								else {
+									// respect the error level and try to write the invalid data anyway
+									pDocFile->WriteBlockChar(
+										AssertRange<MODULE_ERROR_STRICT>(number, EF_NONE, uint8_t(EF_COUNT - 1), "Effect index")
+									);
+								}
 								pDocFile->WriteBlockChar(Note->EffParam[n]);
 							}
 						}

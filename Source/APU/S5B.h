@@ -47,8 +47,6 @@ public:
 	chan_id_t GetFirstChannelID() const override { return CHANID_S5B_CH1; };	//
 
 private:
-	// This function takes the 5B channel output from 0-255 and recovers the volume level for the meter
-	uint8_t output_to_level(int output) const;
 
 	uint32_t ClocksUntilLevelChange(uint32_t Time);
 
@@ -56,10 +54,10 @@ private:
 	PSG *m_S5B;
 
 	// The audio buffer
-	Blip_Buffer	m_BlipS5B;
 	Blip_Synth<blip_good_quality> m_SynthS5B;
 
 	uint32_t m_iTime = 0;
+	uint32_t m_iClockrate = 0;
 
 	// Three channels for S5B.
 	ChannelLevelState<uint8_t> m_ChannelLevels[3];

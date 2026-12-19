@@ -206,7 +206,8 @@ public:
 		bool UseSurveyMix,
 		int16_t FDSLowpass,
 		int16_t N163Lowpass,
-		std::vector<int16_t> DeviceMixOffsets
+		std::vector<int16_t> DeviceMixOffsets,
+		uint8_t N163Channels
 	);
 
 	void SetChipLevel(chip_level_t Chip, double LeveldB, bool SurveyMix = false);

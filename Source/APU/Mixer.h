@@ -74,6 +74,11 @@ struct MixerConfig {
 		0,		// N163Offset
 		0		// S5BOffset
 	};
+
+	// Due to how N163 channel count modifies non-multiplexed N163 mixing,
+	// it is therefore considered an internal mixer setting.
+	// range: 1-8
+	uint8_t N163Channels;
 };
 
 struct EmulatorConfig {

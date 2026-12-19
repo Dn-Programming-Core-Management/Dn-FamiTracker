@@ -363,6 +363,7 @@ private:
 	int OPLLDefaultPatchSet;
 	std::vector<uint8_t> OPLLHardwarePatchBytes;
 	std::vector<std::string> OPLLHardwarePatchNames;
+	uint8_t N163Channels;
 
 	// Mixer objects
 	bool UseSurveyMix;
