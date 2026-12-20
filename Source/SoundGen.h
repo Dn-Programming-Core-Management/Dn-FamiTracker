@@ -366,7 +366,7 @@ private:
 
 	// Emulation objects
 	bool UseExtOPLL;
-	int OPLLDefaultPatchSet;
+	uint8_t OPLLDefaultPatchSet;
 	std::vector<uint8_t> OPLLHardwarePatchBytes;
 	std::vector<std::string> OPLLHardwarePatchNames;
 	uint8_t N163Channels;

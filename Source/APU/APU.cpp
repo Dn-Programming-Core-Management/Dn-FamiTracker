@@ -45,37 +45,41 @@ constexpr uint8_t	CAPU::FRAME_RATE_PAL		= 50;
 constexpr uint16_t	CAPU::NSF_RATE_NTSC			= 16639;
 constexpr uint16_t	CAPU::NSF_RATE_PAL			= 19997;
 
-constexpr int OPLL_TONE_NUM = 9;
-
 // based off NSFPlay emu2413's hardware patch scheme
-const uint8_t CAPU::OPLL_DEFAULT_PATCHES[OPLL_TONE_NUM][19 * 8] =
+constexpr uint8_t CAPU::OPLL_DEFAULT_PATCHES[11][19 * 8] =
 {
 	{
-#include "digital-sound-antiques/vrc7tone_nuke.h"
+#include "opll-patchsets/vrc7tone_nuke.h"
 	},
 	{
-#include "digital-sound-antiques/vrc7tone_rw.h"
+#include "opll-patchsets/vrc7tone_rw.h"
 	},
 	{
-#include "digital-sound-antiques/vrc7tone_ft36.h"
+#include "opll-patchsets/vrc7tone_ft36.h"
 	},
 	{
-#include "digital-sound-antiques/vrc7tone_ft35.h"
+#include "opll-patchsets/vrc7tone_ft35.h"
 	},
 	{
-#include "digital-sound-antiques/vrc7tone_mo.h"
+#include "opll-patchsets/vrc7tone_mo.h"
 	},
 	{
-#include "digital-sound-antiques/vrc7tone_kt2.h"
+#include "opll-patchsets/vrc7tone_kt2.h"
 	},
 	{
-#include "digital-sound-antiques/vrc7tone_kt1.h"
+#include "opll-patchsets/vrc7tone_kt1.h"
 	},
 	{
-#include "digital-sound-antiques/2413tone.h"
+#include "opll-patchsets/2413tone.h"
 	},
 	{
-#include "digital-sound-antiques/281btone.h"
+#include "opll-patchsets/281btone.h"
+	},
+	{
+#include "opll-patchsets/2413tone_nuke.h"
+	},
+	{
+#include "opll-patchsets/281btone_nuke.h"
 	},
 };
 

@@ -104,7 +104,6 @@ public:
 #endif
 
 public:
-	static const int		OPLL_TONE_NUM = 9;
 	static const uint8_t	LENGTH_TABLE[];
 	static const uint32_t	BASE_FREQ_NTSC;
 	static const uint32_t	BASE_FREQ_PAL;
@@ -113,7 +112,7 @@ public:
 	static const uint8_t	FRAME_RATE_PAL;
 	static const uint16_t	NSF_RATE_NTSC;
 	static const uint16_t	NSF_RATE_PAL;
-	static const uint8_t	OPLL_DEFAULT_PATCHES[OPLL_TONE_NUM][19 * 8];
+	static const uint8_t	OPLL_DEFAULT_PATCHES[11][19 * 8];
 	static const std::string	OPLL_PATCHNAME_VRC7[19];
 	static const std::string	OPLL_PATCHNAME_YM2413[19];
 	static const std::string	OPLL_PATCHNAME_YMF281B[19];

@@ -95,7 +95,7 @@ private:
 	bool m_UseExternalOPLLChip = false;
 	// default OPLL patchset. Doesn't do much since we always load from the module's patchset
 	// but it declares the emulation type for Nuked-OPLL.
-	int m_PatchSelection = 0;
+	uint8_t m_PatchSelection;
 	// pointer to document OPLL patchset
 	uint8_t* m_PatchSet = NULL;
 

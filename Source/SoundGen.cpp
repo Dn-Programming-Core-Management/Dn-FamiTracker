@@ -1056,7 +1056,7 @@ bool CSoundGen::ResetAudioDevice()
 
 	OPLLDefaultPatchSet = pSettings->Emulation.iVRC7Patch;
 
-	assert(OPLLDefaultPatchSet <= CAPU::OPLL_TONE_NUM);
+	assert(OPLLDefaultPatchSet <= PATCH_COUNT);
 
 	{
 		UseExtOPLL = m_pDocument->GetExternalOPLLChipCheck();

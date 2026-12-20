@@ -29,7 +29,7 @@
 const uint32_t CVRC7::OPLL_CLOCK = CAPU::BASE_FREQ_VRC7;
 const double CVRC7::OPLL_SAMPLERATE = OPLL_CLOCK / 4. / 18.;
 
-static constexpr int PatchsetToNuked[CAPU::OPLL_TONE_NUM] = {
+static constexpr int PatchsetToNuked[PATCH_COUNT] = {
 	opll_type_ds1001,
 	opll_type_ds1001,
 	opll_type_ds1001,
@@ -37,6 +37,8 @@ static constexpr int PatchsetToNuked[CAPU::OPLL_TONE_NUM] = {
 	opll_type_ds1001,
 	opll_type_ds1001,
 	opll_type_ds1001,
+	opll_type_ym2413,
+	opll_type_ymf281b,
 	opll_type_ym2413,
 	opll_type_ymf281b,
 };
@@ -208,7 +210,7 @@ void CVRC7::UpdateMixLevel(double v, bool UseSurveyMix)
 
 void CVRC7::SetPatchSet(int PatchSelection, bool UseExternalOPLLChip, uint8_t* PatchSet)
 {
-	m_PatchSelection = PatchsetToNuked[PatchSelection];
+	m_PatchSelection = (VRC7_PATCH)PatchSelection;
 	m_UseExternalOPLLChip = UseExternalOPLLChip;
 	m_PatchSet = PatchSet;
 	ResetPatches();
@@ -224,16 +226,24 @@ void CVRC7::QueueWrite(bool is_data, uint8_t data)
 
 void CVRC7::ResetPatches()
 {
-	auto patch_select = m_PatchSelection;
+	auto patch_select = PatchsetToNuked[m_PatchSelection];
+
 	// external OPLL implies YM2413 type
 	if (m_UseExternalOPLLChip) patch_select = opll_type_ym2413;
 
 	// Reset before setting the patches
 	OPLL_Reset(&m_NukedOPLL, patch_select);
 
-	m_NukedPatchData = {};
+	// Nuked-OPLL already has it
+	if (!m_UseExternalOPLLChip && (
+		m_PatchSelection == PATCH_NUKE_VRC7 ||
+		m_PatchSelection == PATCH_NUKE_2413 ||
+		m_PatchSelection == PATCH_NUKE_281B))
+		return;
 
 	if (m_PatchSet == nullptr) return;
+
+	m_NukedPatchData = {};
 
 	for (auto i = 0; i < opll_patch_max; i++) {
 		opll_patch_t *patch = &m_NukedPatchData.at(i);

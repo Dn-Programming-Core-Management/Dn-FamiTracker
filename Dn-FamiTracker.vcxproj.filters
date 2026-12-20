@@ -1496,6 +1496,39 @@
     <ClInclude Include="Source\APU\nukeykt\opll.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\vrc7tone_rw.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\281btone.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\2413tone.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\vrc7tone_ft35.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\vrc7tone_ft36.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\vrc7tone_kt1.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\vrc7tone_kt2.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\vrc7tone_mo.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\vrc7tone_nuke.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\281btone_nuke.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\2413tone_nuke.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Dn-FamiTracker.rc">
