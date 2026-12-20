@@ -165,7 +165,7 @@ public:
 	*	volume meter processing.
 	*	\return The channel's "VU" level ranging from from 0.0 to 1.0
 	*/
-	double	GetChanOutput(uint8_t Chan) const;
+	double	GetChanOutput(uint8_t Chan, bool NoFalloff = false) const;
 
 	void	SetChipLevel(chip_level_t Chip, double Level);
 	uint32_t	ResampleDuration(uint32_t Time) const;
@@ -191,7 +191,8 @@ private:
 	uint32_t	m_iSampleRate;
 
 	// channel levels for volume meter
-	float		m_fChannelLevels[CHANNELS];
+	double		m_fChannelLevels[CHANNELS];
+	double		m_fChannelLevelAbs[CHANNELS]; // Unaffected by falloff rate
 	// volume meter falloff rate
 	uint32_t	m_iChanLevelFallOff[CHANNELS];
 

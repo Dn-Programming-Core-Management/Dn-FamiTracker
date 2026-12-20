@@ -2150,7 +2150,7 @@ double CSoundGen::GetChannelVolume(int Channel) const
 	// - Persune
 	if (!m_pAPU)
 		return 0;
-	return m_pAPU->GetVol(Channel);
+	return m_pAPU->GetVolAbs(Channel);
 }
 
 void CSoundGen::PlayNote(int Channel, stChanNote *NoteData, int EffColumns)

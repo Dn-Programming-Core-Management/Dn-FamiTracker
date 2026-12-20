@@ -79,14 +79,15 @@
 
 //#define LINEAR_MIXING
 
-static const float LEVEL_FALL_OFF_RATE = 0.04f;
+static const double LEVEL_FALL_OFF_RATE = 0.6/15.0;
 static const int   LEVEL_FALL_OFF_DELAY = 3;
 
 CMixer::CMixer(CAPU* Parent)
 	: m_APU(Parent)
 {
 	memset(m_iChannels, 0, sizeof(int32_t) * CHANNELS);
-	memset(m_fChannelLevels, 0, sizeof(float) * CHANNELS);
+	memset(m_fChannelLevels, 0, sizeof(double) * CHANNELS);
+	memset(m_fChannelLevelAbs, 0, sizeof(double) * CHANNELS);
 	memset(m_iChanLevelFallOff, 0, sizeof(uint32_t) * CHANNELS);
 
 	for (auto i : m_ChipLevels)
@@ -264,21 +265,14 @@ int CMixer::SamplesAvail() const
 	return (int)BlipBuffer.samples_avail();
 }
 
+// Returns the channel level normalized to 0.0-1.0
 static double get_channel_level(CSoundChip& chip, int channel) {
-	double max = chip.GetChannelLevelRange(channel);
+	double range = chip.GetChannelLevelRange(channel);
 	double level = chip.GetChannelLevel(channel);
 
 	// Clip out-of-bounds levels to the maximum allowed on the meter.
-	level = min(level, max);
-
-	double out = level / max;
-	ASSERT(0.0 <= out && out <= 1.0);
-
-	// Ensure that the division process never clips small levels to 0.
-	if (level > 0. && out <= 0.) {
-		out = 1./15.;
-	}
-	return out;
+	level = min(max(0., level), range);
+	return level / range;
 }
 
 void CMixer::FinishBuffer(int t)
@@ -306,7 +300,10 @@ void CMixer::FinishBuffer(int t)
 	
 	for (auto* chip : m_APU->m_SoundChips) {
 		for (int i = 0; i < chip->GetChannelCount(); i++)
-			StoreChannelLevel(chip->GetFirstChannelID() + i, get_channel_level(*chip, i));
+			StoreChannelLevel(
+				chip->GetFirstChannelID() + i,
+				get_channel_level(*chip, i)
+			);
 	}
 }
 
@@ -319,24 +316,39 @@ int CMixer::ReadBuffer(void *Buffer)
 	return BlipBuffer.read_samples((blip_amplitude_t*)Buffer, BlipBuffer.samples_avail());
 }
 
-double CMixer::GetChanOutput(uint8_t Chan) const
+double CMixer::GetChanOutput(uint8_t Chan, bool NoFalloff) const
 {
-	return m_fChannelLevels[Chan];
+	if (NoFalloff) return m_fChannelLevelAbs[Chan];
+	else return m_fChannelLevels[Chan];
+	return 0.;
 }
 
 void CMixer::StoreChannelLevel(int Channel, double Value)
 {
-	float AbsVol = abs((float)Value);
+	auto val = abs(Value);
+	switch (Channel) {
+	case CHANID_VRC7_CH1: case CHANID_VRC7_CH2: case CHANID_VRC7_CH3:
+	case CHANID_VRC7_CH4: case CHANID_VRC7_CH5: case CHANID_VRC7_CH6:
+	case CHANID_S5B_CH1: case CHANID_S5B_CH2: case CHANID_S5B_CH3:
+		// convert to dBFS+1 scale for log audio
+		// mainly 5B and VRC7
+		// -48 dBFS, -3dB * 16 units
+		val = 20. * log10(val) + 48.;
+		val /= 48.;
+		break;
+	}
+	m_fChannelLevelAbs[Channel] = val;
 
-	if (AbsVol >= m_fChannelLevels[Channel]) {
-		m_fChannelLevels[Channel] = AbsVol;
+	if (m_fChannelLevelAbs[Channel] >= m_fChannelLevels[Channel]) {
+		m_fChannelLevels[Channel] = m_fChannelLevelAbs[Channel];
 		m_iChanLevelFallOff[Channel] = LEVEL_FALL_OFF_DELAY;
 	}
 }
 
 void CMixer::ClearChannelLevels()
 {
-	memset(m_fChannelLevels, 0, sizeof(float) * CHANNELS);
+	memset(m_fChannelLevels, 0, sizeof(double) * CHANNELS);
+	memset(m_fChannelLevelAbs, 0, sizeof(double) * CHANNELS);
 	memset(m_iChanLevelFallOff, 0, sizeof(uint32_t) * CHANNELS);
 }
 

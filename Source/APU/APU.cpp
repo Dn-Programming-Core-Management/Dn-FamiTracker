@@ -403,6 +403,12 @@ double CAPU::GetVol(uint8_t Chan) const
 	return m_pMixer->GetChanOutput(Chan);
 }
 
+// Similar but returns the non-falloff level of a channel
+double CAPU::GetVolAbs(uint8_t Chan) const
+{
+	return m_pMixer->GetChanOutput(Chan, true);
+}
+
 uint8_t CAPU::GetSamplePos() const
 {
 	return m_p2A03->GetSamplePos();

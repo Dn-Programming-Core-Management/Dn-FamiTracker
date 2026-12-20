@@ -101,10 +101,9 @@ private:
 
 	std::array<opll_patch_t, opll_patch_max> m_NukedPatchData;
 
-	// [0..10] corresponds to the 11 channels of the YM2413.
-	// This accounts for a maximum of 6 melody channels and 5 rhythm channels in rhythm mode.
-	// Apparently VRC7 is permanently on rhythm mode, but the rhythm DAC is disconnected.
-	ChannelLevelState<int32_t> m_ChannelLevels[11];
+	// There are 9 channels internally.
+	// In rhythm mode, the last 3 tone channels are shared by 5 rhythm patches.
+	ChannelLevelState<int32_t> m_ChannelLevels[10];
 
 	// let its own blip buffer resample the audio
 	Blip_Buffer	m_BlipVRC7;
