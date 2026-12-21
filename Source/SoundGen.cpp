@@ -287,19 +287,15 @@ CSoundGen::CSoundGen() :
 
 	// Initialize emulation/mixer objects
 	UseSurveyMix = false;
-	DeviceMixOffset.resize(CHIP_LEVEL_COUNT);
-	std::fill(DeviceMixOffset.begin(), DeviceMixOffset.end(), 0);
-	SurveyMixLevels.resize(CHIP_LEVEL_COUNT);
-	std::fill(SurveyMixLevels.begin(), SurveyMixLevels.end(), 0);
+	DeviceMixOffset.resize(CHIP_LEVEL_COUNT, 0);
+	SurveyMixLevels.resize(CHIP_LEVEL_COUNT, 0);
 	UseExtOPLL = false;
 	OPLLDefaultPatchSet = theApp.GetSettings()->Emulation.iVRC7Patch;
 
-	OPLLHardwarePatchBytes.resize(19 * 8);
-	std::fill(OPLLHardwarePatchBytes.begin(), OPLLHardwarePatchBytes.end(), 0);
+	OPLLHardwarePatchBytes.resize(19 * 8, 0);
 
-	OPLLHardwarePatchNames.resize(19);
-	std::fill(OPLLHardwarePatchNames.begin(), OPLLHardwarePatchNames.end(), "");
-	OPLLHardwarePatchNames.at(0) = "(custom instrument)";		// patch 0 must always be named "(custom instrument)"
+	OPLLHardwarePatchNames.resize(19, "");
+	OPLLHardwarePatchNames[0] = "(custom instrument)";		// patch 0 must always be named "(custom instrument)"
 }
 
 CSoundGen::~CSoundGen()

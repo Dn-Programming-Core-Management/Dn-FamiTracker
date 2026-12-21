@@ -4635,16 +4635,16 @@ json CFamiTrackerDoc::InterfaceToOptionalJSON() const
 	json json;
 	const stJSONOptionalData DEFAULT;
 
-	if (GetLevelOffset(0) != DEFAULT.APU1_OFFSET) json[APU1_OFFSET] = GetLevelOffset(0);
-	if (GetLevelOffset(1) != DEFAULT.APU2_OFFSET) json[APU2_OFFSET] = GetLevelOffset(1);
-	if (GetLevelOffset(2) != DEFAULT.VRC6_OFFSET) json[VRC6_OFFSET] = GetLevelOffset(2);
-	if (GetLevelOffset(3) != DEFAULT.VRC7_OFFSET) json[VRC7_OFFSET] = GetLevelOffset(3);
-	if (GetLevelOffset(4) != DEFAULT.FDS_OFFSET) json[FDS_OFFSET] = GetLevelOffset(4);
-	if (GetLevelOffset(5) != DEFAULT.MMC5_OFFSET) json[MMC5_OFFSET] = GetLevelOffset(5);
-	if (GetLevelOffset(6) != DEFAULT.N163_OFFSET) json[N163_OFFSET] = GetLevelOffset(6);
-	if (GetLevelOffset(7) != DEFAULT.S5B_OFFSET) json[S5B_OFFSET] = GetLevelOffset(7);
+	if (m_iDeviceLevelOffset[0] != DEFAULT.APU1_OFFSET) json[APU1_OFFSET] = m_iDeviceLevelOffset[0];
+	if (m_iDeviceLevelOffset[1] != DEFAULT.APU2_OFFSET) json[APU2_OFFSET] = m_iDeviceLevelOffset[1];
+	if (m_iDeviceLevelOffset[2] != DEFAULT.VRC6_OFFSET) json[VRC6_OFFSET] = m_iDeviceLevelOffset[2];
+	if (m_iDeviceLevelOffset[3] != DEFAULT.VRC7_OFFSET) json[VRC7_OFFSET] = m_iDeviceLevelOffset[3];
+	if (m_iDeviceLevelOffset[4] != DEFAULT.FDS_OFFSET) json[FDS_OFFSET] = m_iDeviceLevelOffset[4];
+	if (m_iDeviceLevelOffset[5] != DEFAULT.MMC5_OFFSET) json[MMC5_OFFSET] = m_iDeviceLevelOffset[5];
+	if (m_iDeviceLevelOffset[6] != DEFAULT.N163_OFFSET) json[N163_OFFSET] = m_iDeviceLevelOffset[6];
+	if (m_iDeviceLevelOffset[7] != DEFAULT.S5B_OFFSET) json[S5B_OFFSET] = m_iDeviceLevelOffset[7];
 
-	if (GetSurveyMixCheck() != DEFAULT.USE_SURVEY_MIX) json[USE_SURVEY_MIX] = GetSurveyMixCheck();
+	if (m_bUseSurveyMixing != DEFAULT.USE_SURVEY_MIX) json[USE_SURVEY_MIX] = m_bUseSurveyMixing;
 
 	return json;
 }
