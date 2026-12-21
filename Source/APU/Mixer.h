@@ -186,7 +186,6 @@ private:
 	// Blip buffer object
 	Blip_Buffer	BlipBuffer;
 
-	int32_t		m_iChannels[CHANNELS];
 	uint8_t		m_iExternalChip;
 	uint32_t	m_iSampleRate;
 

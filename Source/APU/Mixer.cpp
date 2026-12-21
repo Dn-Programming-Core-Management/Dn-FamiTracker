@@ -85,7 +85,6 @@ static const int   LEVEL_FALL_OFF_DELAY = 3;
 CMixer::CMixer(CAPU* Parent)
 	: m_APU(Parent)
 {
-	memset(m_iChannels, 0, sizeof(int32_t) * CHANNELS);
 	memset(m_fChannelLevels, 0, sizeof(double) * CHANNELS);
 	memset(m_fChannelLevelAbs, 0, sizeof(double) * CHANNELS);
 	memset(m_iChanLevelFallOff, 0, sizeof(uint32_t) * CHANNELS);
@@ -339,8 +338,8 @@ void CMixer::StoreChannelLevel(int Channel, double Value)
 	}
 	m_fChannelLevelAbs[Channel] = val;
 
-	if (m_fChannelLevelAbs[Channel] >= m_fChannelLevels[Channel]) {
-		m_fChannelLevels[Channel] = m_fChannelLevelAbs[Channel];
+	if (val >= m_fChannelLevels[Channel]) {
+		m_fChannelLevels[Channel] = val;
 		m_iChanLevelFallOff[Channel] = LEVEL_FALL_OFF_DELAY;
 	}
 }
