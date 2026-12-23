@@ -988,7 +988,6 @@
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="compile-chm.bat" />
     <None Include="Dn-FamiTracker.reg" />
     <None Include="resource_version_update.py" />
     <None Include="res\Document.ico" />
@@ -1040,7 +1039,6 @@
     <None Include="Source\drivers\asm\vrc7.s" />
     <None Include="Source\drivers\build.cmd" />
     <None Include="Source\resampler\resample.inl" />
-    <None Include="update-changelog-htm.bat" />
   </ItemGroup>
   <ItemGroup>
     <Manifest Include="res\Dn-FamiTracker.manifest">

@@ -1614,13 +1614,7 @@
     <None Include="Source\drivers\asm\vrc7.s" />
     <None Include="Source\drivers\build.cmd" />
     <None Include="Source\drivers\asm\build\build_engine.py" />
-    <None Include="update-changelog-htm.bat">
-      <Filter>Source Files</Filter>
-    </None>
     <None Include="resource_version_update.py" />
-    <None Include="compile-chm.bat">
-      <Filter>Source Files</Filter>
-    </None>
   </ItemGroup>
   <ItemGroup>
     <Manifest Include="res\Dn-FamiTracker.manifest">
