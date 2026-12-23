@@ -1,6 +1,6 @@
 /*
 ** Dn-FamiTracker - NES/Famicom sound tracker
-** Copyright (C) 2020-2025 D.P.C.M.
+** Copyright (C) 2020-2026 D.P.C.M.
 ** FamiTracker Copyright (C) 2005-2020 Jonathan Liss
 ** 0CC-FamiTracker Copyright (C) 2014-2018 HertzDevil
 **
@@ -23,8 +23,13 @@
 
 #include "SoundChip.h"
 #include "ChannelLevelState.h"
+#include "libsamplerate/include/samplerate.h"
 
-#include "digital-sound-antiques/emu2413.h"
+#include "nukeykt/opll.h"
+#include <queue>
+
+
+const size_t VRC7_WRITEBUF_SIZE = 65535;
 
 class CVRC7 : public CSoundChip {
 public:
@@ -44,44 +49,63 @@ public:
 	int GetChannelLevel(int Channel) override;
 	int GetChannelLevelRange(int Channel) const override;
 
-	void SetSampleSpeed(uint32_t SampleRate, double ClockRate, uint32_t FrameRate);
-	void SetDirectVolume(double Volume);
 	void Log(uint16_t Address, uint8_t Value) override;		// // //
 
 	void UpdateMixLevel(double v, bool UseSurveyMix = false);
 
-	void UpdatePatchSet(int PatchSelection, bool UseExternalOPLLChip, uint8_t *PatchSet);
+	void SetPatchSet(int PatchSelection, bool UseExternalOPLLChip, uint8_t *PatchSet);
 
 	// Report some basic information about the chip
 	uint8_t GetChannelCount() const override { return 6; };						// TODO: Dynamically calculate this?
 	chan_id_t GetFirstChannelID() const override { return CHANID_VRC7_CH1; };	//
 
 protected:
-	static const float  AMPLIFY;
 	static const uint32_t OPLL_CLOCK;
+	static const double OPLL_SAMPLERATE;
 
 private:
-	OPLL		*m_pOPLLInt = NULL;
+	// Queue any writes later to Process()
+	// Nuked-OPLL requires that writes have to be processed as its clocked
+	void QueueWrite(bool is_data, uint8_t data);
+	// resets Nuked-OPLL, and modifies the patches
+	void ResetPatches();
+
+	opll_t		m_NukedOPLL;
 	uint32_t	m_iTime;
-	uint32_t	m_iMaxSamples = 0;
 
-	int16_t		*m_pBuffer = NULL;
-	uint32_t	m_iBufferPtr;
+	uint32_t	m_iOPLLTime;	// equivalent time in OPLL_SAMPLERATE
 
+	// Nuked-OPLL processes writes at the same time as
+	// it processes clocks. We have to queue them.
+	struct opll_write {
+		bool is_data = 0;
+		uint8_t data = 0;
+	};
+
+	std::queue<opll_write> m_WriteQueue;
+	opll_write m_LastWrite;
+
+	uint32_t	m_iTimeToWrite;
 	uint8_t		m_iSoundReg = 0;
 
-	double		m_DirectVolume = 1.0f;
+	uint32_t m_OutputSamples;
 
-	// OPLL chip type
+	// Signifies that the patchset originates from the user
+	// Must always be a YM2413 type.
 	bool m_UseExternalOPLLChip = false;
-	// default OPLL patchset
-	int m_PatchSelection = 0;
+	// default OPLL patchset. Doesn't do much since we always load from the module's patchset
+	// but it declares the emulation type for Nuked-OPLL.
+	uint8_t m_PatchSelection;
 	// pointer to document OPLL patchset
 	uint8_t* m_PatchSet = NULL;
 
-	// [0..8] corresponds to the 9 channels of the YM2413. Future support for percussion mode?
-	ChannelLevelState<uint8_t> m_ChannelLevels[9];
+	std::array<opll_patch_t, opll_patch_max> m_NukedPatchData;
 
+	// There are 9 channels internally.
+	// In rhythm mode, the last 3 tone channels are shared by 5 rhythm patches.
+	ChannelLevelState<int32_t> m_ChannelLevels[10];
+
+	// let its own blip buffer resample the audio
 	Blip_Buffer	m_BlipVRC7;
 	Blip_Synth<blip_good_quality> m_SynthVRC7;
 };

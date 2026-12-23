@@ -42,6 +42,7 @@
 #include "DSample.h"	// // //
 #include "SeqInstrument.h"	// // //
 #include "Instrument2A03.h"	// // //
+#include "utils/variadic_minmax.h"
 
 /*
  * CPatternEditor
@@ -1965,13 +1966,10 @@ void CPatternEditor::DrawRegisters(CDC *pDC)
 	};
 
 	// Draw envelope and noise pitch
-	const auto DrawVolFuncS5B = [&](float Freq, float EnvelopeFreq, int NoisePeriod, int Volume, bool envelope_enable, bool noise_enable) {
+	const auto DrawVolFuncS5B = [&](float Freq, float EnvelopeFreq, int NoisePeriod, float Volume, bool envelope_enable, bool noise_enable) {
 		DrawVolBar();
-		
-		// 3db per step
-		float vol = envelope_enable ? 1 : (std::powf(10.0f, (float)(((Volume + 1.0) * 3.0) / 20.0)) / 251.18864315095801110850320677993f);
 
-		const BYTE vol_scaled = OETF_gamma_vol(vol);
+		const BYTE vol_scaled = OETF_gamma_vol(Volume);
 		
 		const float note = NoteFromFreq(Freq);
 		const float note_envelope = NoteFromFreq(EnvelopeFreq);
@@ -1997,13 +1995,10 @@ void CPatternEditor::DrawRegisters(CDC *pDC)
 	};
 
 	// Draw envelope and noise pitch
-	const auto DrawVolFuncVRC7 = [&](float Freq, int Volume) {
+	const auto DrawVolFuncVRC7 = [&](float Freq, float Volume) {
 		DrawVolBar();
 
-		// 3db per step
-		const float vol = std::powf(10.0f, (float)(((Volume + 1.0) * 3.0) / 20.0)) / 251.18864315095801110850320677993f;
-
-		const BYTE vol_scaled = OETF_gamma_vol(vol);
+		const BYTE vol_scaled = OETF_gamma_vol(Volume);
 
 		const float note = NoteFromFreq(Freq);
 		const int note_conv = note >= 0 ? int(note + 0.5) : int(note - 0.5);
@@ -2107,18 +2102,19 @@ void CPatternEditor::DrawRegisters(CDC *pDC)
 		pDC->FillSolidRect(250 + i * 30, (pitch >> 1), 20, 5, RGB(vol << 4, vol << 4, vol << 4));
 */
 		DrawTextFunc(180, text);
+		float chan_vu = (float)theApp.GetSoundGenerator()->GetChannelVolume(CHANID_SQUARE1+i);
 		switch (i) {
-		case 0: case 1: case 2:
-			DrawVolFunc(freq, (float)vol/ (float)0xF); break;
-		case 3:
-			if (reg[2] >> 7 == 1)
-				DrawVolFunc(freq, (float)vol/(float)0x0F, 0, 0, false,
-					CTINT_PNOISE[0], CTINT_PNOISE[1], CTINT_PNOISE[2]);
-			else
-				DrawVolFunc(0, (float)vol/(float)0x0F, 0x0F, period, true);
-			break;
-		case 4:
-			DrawVolFunc(0, (float)vol/(float)0x0F, period, false); break;
+			case 0: case 1: case 2:
+				DrawVolFunc(freq, chan_vu); break;
+			case 3:
+				if (reg[2] >> 7 == 1)
+					DrawVolFunc(freq, chan_vu, 0, 0, false,
+						CTINT_PNOISE[0], CTINT_PNOISE[1], CTINT_PNOISE[2]);
+				else
+					DrawVolFunc(0, chan_vu, 0x0F, period, true);
+				break;
+			case 4:
+				DrawVolFunc(0, chan_vu, 0x0F, period, false); break;
 		}
 
 	}
@@ -2144,7 +2140,10 @@ void CPatternEditor::DrawRegisters(CDC *pDC)
 			if (i != 2)
 				text.AppendFormat(_T(", duty = %i"), (reg[0] >> 4) & 0x07);
 			DrawTextFunc(180, text);
-			DrawVolFunc(freq, (float)vol/(float)(i == 2 ? 0x3F : 0x0F));
+			DrawVolFunc(
+				freq,
+				(float)theApp.GetSoundGenerator()->GetChannelVolume(CHANID_VRC6_PULSE1+i)
+			);
 		}
 	}
 
@@ -2163,7 +2162,9 @@ void CPatternEditor::DrawRegisters(CDC *pDC)
 
 			text.Format(_T("%s, vol = %02i, duty = %i"), GetPitchTextFunc(3, period, freq), vol, reg[0] >> 6);
 			DrawTextFunc(180, text);
-			DrawVolFunc(freq, (float)vol/(float)0x0F);
+			DrawVolFunc(
+				freq, (float)theApp.GetSoundGenerator()->GetChannelVolume(CHANID_MMC5_SQUARE1+i)
+			);
 		}
 	}
 
@@ -2225,7 +2226,10 @@ void CPatternEditor::DrawRegisters(CDC *pDC)
 		}
 		
 		for (int i = 0; i < N163_CHANS; ++i)		// // //
-			DrawVolFunc(FreqCache[i], (float)VolCache[i]/(float)0x0F);
+			DrawVolFunc(
+				FreqCache[i],
+				(float)theApp.GetSoundGenerator()->GetChannelVolume(CHANID_N163_CH1 + i)
+			);
 	}
 
 	if (m_pDocument->ExpansionEnabled(SNDCHIP_FDS)) {
@@ -2288,7 +2292,10 @@ void CPatternEditor::DrawRegisters(CDC *pDC)
 			case 9: DrawTextFunc(180, Modtext); break;
 			}
 		}
-		DrawVolFuncFDS(freq, (float)vol/(float)0x1F, outfreq, moddepth, outfreq);
+		DrawVolFuncFDS(freq, 
+			(float)theApp.GetSoundGenerator()->GetChannelVolume(CHANID_FDS),
+			outfreq, moddepth, outfreq
+		);
 	}
 
 	if (m_pDocument->ExpansionEnabled(SNDCHIP_VRC7)) {		// // //
@@ -2306,10 +2313,16 @@ void CPatternEditor::DrawRegisters(CDC *pDC)
 			int vol = 0x0F - (pSoundGen->GetReg(SNDCHIP_VRC7, i + 0x30) & 0x0F);
 			float freq = (float)theApp.GetSoundGenerator()->GetChannelFrequency(SNDCHIP_VRC7, i);		// // //
 
-			text.Format(_T("%s, vol = %02i, patch = $%01X"), GetPitchTextFunc(3, period, freq), vol, reg[2] >> 4);
+			text.Format(
+				_T("%s, vol = %02i, patch = $%01X"),
+				GetPitchTextFunc(3, period, freq), vol, reg[2] >> 4
+			);
 			DrawTextFunc(180, text);
 			
-			DrawVolFuncVRC7(freq, vol);
+			DrawVolFuncVRC7(
+				freq,
+				(float)theApp.GetSoundGenerator()->GetChannelVolume(CHANID_VRC7_CH1 + i)
+			);
 		}
 	}
 
@@ -2340,7 +2353,11 @@ void CPatternEditor::DrawRegisters(CDC *pDC)
 			DrawTextFunc(180, text);
 
 			if (i < 3)
-				DrawVolFuncS5B(freq, freq_env, period_noise, vol, enable_env, enable_noise);
+				DrawVolFuncS5B(
+					freq, freq_env, period_noise,
+					(float)theApp.GetSoundGenerator()->GetChannelVolume(CHANID_S5B_CH1 + i),
+					enable_env, enable_noise
+				);
 		}
 
 		for (int i = 0; i < 2; ++i) {

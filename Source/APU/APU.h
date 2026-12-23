@@ -32,7 +32,6 @@
 #include <optional>
 // move to .cpp
 #include <exception>
-#include "VRC7.h"
 
 // External classes
 class C2A03;		// // //
@@ -66,7 +65,8 @@ public:
 	void	Write(uint16_t Address, uint8_t Value);		// // //
 	uint8_t	Read(uint16_t Address);
 
-	int32_t	GetVol(uint8_t Chan) const;
+	double	GetVol(uint8_t Chan) const;
+	double	GetVolAbs(uint8_t Chan) const;
 	uint8_t	GetReg(int Chip, int Reg) const;
 	double	GetFreq(int Chip, int Chan) const;		// // //
 	int	GetFDSModCounter() const;		// TODO: reading $4097 returns $00 for some reason, fix that and remove this hack instead
@@ -97,13 +97,13 @@ private:
 public:
 	void	SetMeterDecayRate(int Type) const;		// // // 050B
 	int		GetMeterDecayRate() const;		// // // 050B
+	void	TickChannelMeters();
 
 #ifdef LOGGING
 	void	Log();
 #endif
 
 public:
-	static const int		OPLL_TONE_NUM = 9;
 	static const uint8_t	LENGTH_TABLE[];
 	static const uint32_t	BASE_FREQ_NTSC;
 	static const uint32_t	BASE_FREQ_PAL;
@@ -112,7 +112,7 @@ public:
 	static const uint8_t	FRAME_RATE_PAL;
 	static const uint16_t	NSF_RATE_NTSC;
 	static const uint16_t	NSF_RATE_PAL;
-	static const uint8_t	OPLL_DEFAULT_PATCHES[OPLL_TONE_NUM][19 * 8];
+	static const uint8_t	OPLL_DEFAULT_PATCHES[11][19 * 8];
 	static const std::string	OPLL_PATCHNAME_VRC7[19];
 	static const std::string	OPLL_PATCHNAME_YM2413[19];
 	static const std::string	OPLL_PATCHNAME_YMF281B[19];
@@ -145,7 +145,7 @@ private:
 	std::vector<CSoundChip*> m_SoundChips;
 
 	uint32_t	m_iSampleRate;						// // //
-	uint32_t	m_iFrameCycleCount;
+	uint32_t	m_iFrameCycleCount;					// Number of cycles in an engine tick
 	uint32_t	m_iFrameClock;
 	uint32_t	m_iCyclesToRun;						// Number of cycles to process
 
@@ -161,8 +161,6 @@ private:
 	uint32_t	m_iSequencerClock;					// Clock for frame sequencer
 	uint32_t	m_iSequencerNext;					// // // Next value for sequencer
 	uint8_t		m_iSequencerCount;					// // // Step count for sequencer
-
-	float		m_fLevelVRC7;
 
 #ifdef LOGGING
 	CFile		  *m_pLog;
@@ -206,7 +204,8 @@ public:
 		bool UseSurveyMix,
 		int16_t FDSLowpass,
 		int16_t N163Lowpass,
-		std::vector<int16_t> DeviceMixOffsets
+		std::vector<int16_t> DeviceMixOffsets,
+		uint8_t N163Channels
 	);
 
 	void SetChipLevel(chip_level_t Chip, double LeveldB, bool SurveyMix = false);

@@ -18,6 +18,7 @@
 ** along with this program. If not, see https://www.gnu.org/licenses/.
 */
 
+#include "../stdafx.h"
 #include "APU.h"
 #include "VRC6.h"
 #include "../RegisterState.h"
@@ -37,18 +38,11 @@ void CVRC6::Reset()
 	m_VRC6.Reset();
 
 	m_SynthVRC6.clear();
-	m_BlipVRC6.clear();
 }
 
 void CVRC6::UpdateFilter(blip_eq_t eq)
 {
 	m_SynthVRC6.treble_eq(eq);
-	m_BlipVRC6.set_sample_rate(eq.sample_rate);
-}
-
-void CVRC6::SetClockRate(uint32_t Rate)
-{
-	m_BlipVRC6.clock_rate(Rate);
 }
 
 void CVRC6::Write(uint16_t Address, uint8_t Value)
@@ -82,10 +76,9 @@ void CVRC6::Process(uint32_t Time, Blip_Buffer& Output)
 		m_VRC6.Render(out);
 		m_SynthVRC6.update(m_iTime + now, out[0], &blip_buf);
 
-		assert(out[0] >= -(15 + 15 + 31));
-
 		m_ChannelLevels[0].update(m_VRC6.out[0]);
 		m_ChannelLevels[1].update(m_VRC6.out[1]);
+		m_ChannelLevels[2].update(m_VRC6.out[2]);
 	};
 
 	while (now < Time) {
@@ -104,13 +97,17 @@ double CVRC6::GetFreq(int Channel) const		// // //
 
 int CVRC6::GetChannelLevel(int Channel)
 {
-	//     Pulse volumes                                        Sawtooth volume
-	return Channel <= 1 ? m_ChannelLevels[Channel].getLevel() : m_VRC6.volume[2] >> 1;
+	ASSERT(0 <= Channel && Channel < 3);
+	if (0 <= Channel && Channel < 3) {
+		return m_ChannelLevels[Channel].getLevel();
+	}
+	return 0;
 }
 
 int CVRC6::GetChannelLevelRange(int Channel) const
 {
-	return 15;
+	//     Pulse volumes       Sawtooth volume (max volume 30)
+	return Channel <= 1 ? 15 : ((30 * 6) >> 3) & 0xFF;
 }
 
 void CVRC6::UpdateMixLevel(double v, bool UseSurveyMix)

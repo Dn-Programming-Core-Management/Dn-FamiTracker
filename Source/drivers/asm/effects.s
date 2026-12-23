@@ -188,19 +188,9 @@ ft_load_slide:
 	bne :++
 	cmp #EFF_SLIDE_UP
 	bne :+
-
-	; FDS scratch write padding
-	padjmp 8, $8FFC, $9003, .defined(USE_ALL) && .defined(PACKAGE)
-
 	lda #EFF_SLIDE_DOWN
-
-	; FDS scratch write padding
-	jmppad {jmp :++}, 11, $9006, $9010, .defined(USE_ALL) && .defined(PACKAGE)
+	jmp :++
 :	lda #EFF_SLIDE_UP
-
-	; FDS scratch write padding
-	padjmp 9, $8FFB, $9003, .defined(USE_ALL) && (.not .defined(PACKAGE))
-
 :
 .endif
 	sta var_ch_Effect, x
@@ -209,30 +199,36 @@ ft_load_slide:
 	lda ft_channel_type, x		;;; ;; ;
 .if .defined(USE_N163)
 	cpx #CHAN_N163
-
-	; FDS scratch write padding
-	padjmp 5, $900C, $9010, .defined(USE_ALL) && (.not .defined(PACKAGE))
-
 	beq @Invert
 .endif
 	cpx #CHAN_NOI
+
+	; FDS scratch write padding: guard $9000-9003
+	padjmp $8FFD, $9003, .defined(USE_ALL) && .defined(PACKAGE)
+
 	bne :++
 @Invert:
 	lda var_ch_Effect, x
 	cmp #EFF_SLIDE_UP
+
+	; FDS scratch write padding: guard $9000-$9003
+	padjmp $8FFC, $9003, .defined(USE_ALL) && .not .defined(PACKAGE)
+
 	beq :+
+
+	; FDS scratch write padding: guard $9010
+	padjmp $900D, $9010, .defined(USE_ALL) && .defined(PACKAGE)
+
 	lda #EFF_SLIDE_UP
 	sta var_ch_Effect, x
+:	lda #EFF_SLIDE_DOWN
 
-	; FDS scratch write padding
-	padjmp 4, $902D, $9030, .defined(USE_ALL) && .defined(PACKAGE)
+	; FDS scratch write padding: guard $9010
+	padjmp $900D, $9010, .defined(USE_ALL) && .not .defined(PACKAGE)
 
-:   lda #EFF_SLIDE_DOWN
 	sta var_ch_Effect, x
 :
-
-	; FDS scratch write padding
-	jmppad {jmp ft_jump_to_effect}, 9, $9028, $9030, .defined(USE_ALL) && (.not .defined(PACKAGE))
+	jmp ft_jump_to_effect
 
 ; see CChannelHandler::CalculatePeriod()
 ft_calc_period:
@@ -243,6 +239,10 @@ ft_calc_period:
 	lda var_ch_TimerPeriodHi, x
 	sta var_ch_PeriodCalcHi, x
 
+	; FDS scratch write padding: guard $9030
+	padjmp $902A, $9030, .defined(USE_ALL) && .defined(PACKAGE)
+
+
 .if .defined(USE_VRC7)
 .if .defined(USE_LINEARPITCH)		;;; ;; ;
 	lda var_SongFlags
@@ -250,6 +250,10 @@ ft_calc_period:
 	bne :+
 .endif								; ;; ;;;
 	lda ft_channel_type, x
+
+	; FDS scratch write padding: guard $9030
+	padjmp $902D, $9030, .defined(USE_ALL) && .not .defined(PACKAGE)
+
 	cmp #CHAN_VRC7
 	bne :+
 	lsr var_ch_PeriodCalcHi, x

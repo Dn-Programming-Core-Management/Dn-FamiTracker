@@ -1,6 +1,6 @@
 /*
 ** Dn-FamiTracker - NES/Famicom sound tracker
-** Copyright (C) 2020-2025 D.P.C.M.
+** Copyright (C) 2020-2026 D.P.C.M.
 ** FamiTracker Copyright (C) 2005-2020 Jonathan Liss
 ** 0CC-FamiTracker Copyright (C) 2014-2018 HertzDevil
 **
@@ -1321,19 +1321,46 @@ bool CFamiTrackerDoc::WriteBlock_Patterns(CDocumentFile *pDocFile, const int Ver
 					for (unsigned y = 0; y < PatternLen; y++) {
 						if (!m_pTracks[t]->IsCellFree(i, x, y)) {
 							Note = m_pTracks[t]->GetPatternData(i, x, y);		// // //
-							// AssertFileData(Note, "Cannot create note");
-							pDocFile->WriteBlockInt(y);
+							AssertFileData(Note, "Cannot create note");
+							pDocFile->WriteBlockInt(
+								AssertRange(y, 0U, 0xFFU, "Row index")
+							);
 
-							pDocFile->WriteBlockChar(Note->Note);
-							pDocFile->WriteBlockChar(Note->Octave);
-							pDocFile->WriteBlockChar(Note->Instrument);
-							pDocFile->WriteBlockChar(Note->Vol);
+							pDocFile->WriteBlockChar(
+								AssertRange<MODULE_ERROR_STRICT>(
+									Note->Note, NONE, ECHO, "Note value"
+								)
+							);
+							pDocFile->WriteBlockChar(
+								AssertRange<MODULE_ERROR_STRICT>(
+									Note->Octave, 0U, uint8_t(OCTAVE_RANGE - 1), "Octave value"
+								)
+							);
+							pDocFile->WriteBlockChar(
+								AssertRange<MODULE_ERROR_STRICT>(
+									Note->Instrument, 0U, (uint8_t)m_pInstrumentManager->MAX_INSTRUMENTS, "Instrument index"
+								)
+							);
+							pDocFile->WriteBlockChar(
+								AssertRange<MODULE_ERROR_STRICT>(
+									Note->Vol, 0U, (uint8_t)MAX_VOLUME, "Channel volume"
+								)
+							);
 
 							int EffColumns = (m_pTracks[t]->GetEffectColumnCount(i) + 1);
 
 							for (int n = 0; n < EffColumns; n++) {
-								// write 0CC effect type order as FamiTracker 0.5.0 beta+ effect type order
-								pDocFile->WriteBlockChar(EFF_CONVERSION_050.second[Note->EffNumber[n]]);		// // // 050B
+								uint8_t number = Note->EffNumber[n];
+								if (number < EF_COUNT) {
+									// write 0CC effect type order as FamiTracker 0.5.0 beta+ effect type order
+									pDocFile->WriteBlockChar(EFF_CONVERSION_050.second[number]);
+								}
+								else {
+									// respect the error level and try to write the invalid data anyway
+									pDocFile->WriteBlockChar(
+										AssertRange<MODULE_ERROR_STRICT>(number, EF_NONE, uint8_t(EF_COUNT - 1), "Effect index")
+									);
+								}
 								pDocFile->WriteBlockChar(Note->EffParam[n]);
 							}
 						}
@@ -4608,16 +4635,16 @@ json CFamiTrackerDoc::InterfaceToOptionalJSON() const
 	json json;
 	const stJSONOptionalData DEFAULT;
 
-	if (GetLevelOffset(0) != DEFAULT.APU1_OFFSET) json[APU1_OFFSET] = GetLevelOffset(0);
-	if (GetLevelOffset(1) != DEFAULT.APU2_OFFSET) json[APU2_OFFSET] = GetLevelOffset(1);
-	if (GetLevelOffset(2) != DEFAULT.VRC6_OFFSET) json[VRC6_OFFSET] = GetLevelOffset(2);
-	if (GetLevelOffset(3) != DEFAULT.VRC7_OFFSET) json[VRC7_OFFSET] = GetLevelOffset(3);
-	if (GetLevelOffset(4) != DEFAULT.FDS_OFFSET) json[FDS_OFFSET] = GetLevelOffset(4);
-	if (GetLevelOffset(5) != DEFAULT.MMC5_OFFSET) json[MMC5_OFFSET] = GetLevelOffset(5);
-	if (GetLevelOffset(6) != DEFAULT.N163_OFFSET) json[N163_OFFSET] = GetLevelOffset(6);
-	if (GetLevelOffset(7) != DEFAULT.S5B_OFFSET) json[S5B_OFFSET] = GetLevelOffset(7);
+	if (m_iDeviceLevelOffset[0] != DEFAULT.APU1_OFFSET) json[APU1_OFFSET] = m_iDeviceLevelOffset[0];
+	if (m_iDeviceLevelOffset[1] != DEFAULT.APU2_OFFSET) json[APU2_OFFSET] = m_iDeviceLevelOffset[1];
+	if (m_iDeviceLevelOffset[2] != DEFAULT.VRC6_OFFSET) json[VRC6_OFFSET] = m_iDeviceLevelOffset[2];
+	if (m_iDeviceLevelOffset[3] != DEFAULT.VRC7_OFFSET) json[VRC7_OFFSET] = m_iDeviceLevelOffset[3];
+	if (m_iDeviceLevelOffset[4] != DEFAULT.FDS_OFFSET) json[FDS_OFFSET] = m_iDeviceLevelOffset[4];
+	if (m_iDeviceLevelOffset[5] != DEFAULT.MMC5_OFFSET) json[MMC5_OFFSET] = m_iDeviceLevelOffset[5];
+	if (m_iDeviceLevelOffset[6] != DEFAULT.N163_OFFSET) json[N163_OFFSET] = m_iDeviceLevelOffset[6];
+	if (m_iDeviceLevelOffset[7] != DEFAULT.S5B_OFFSET) json[S5B_OFFSET] = m_iDeviceLevelOffset[7];
 
-	if (GetSurveyMixCheck() != DEFAULT.USE_SURVEY_MIX) json[USE_SURVEY_MIX] = GetSurveyMixCheck();
+	if (m_bUseSurveyMixing != DEFAULT.USE_SURVEY_MIX) json[USE_SURVEY_MIX] = m_bUseSurveyMixing;
 
 	return json;
 }

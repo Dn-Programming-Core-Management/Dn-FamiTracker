@@ -1,6 +1,6 @@
 /*
 ** Dn-FamiTracker - NES/Famicom sound tracker
-** Copyright (C) 2020-2025 D.P.C.M.
+** Copyright (C) 2020-2026 D.P.C.M.
 ** FamiTracker Copyright (C) 2005-2020 Jonathan Liss
 ** 0CC-FamiTracker Copyright (C) 2014-2018 HertzDevil
 **
@@ -44,7 +44,7 @@ public:
 	int		GetChannelLevel(int Channel) override;
 	int		GetChannelLevelRange(int Channel) const override;
 
-	void	UpdateN163Filter(int CutoffHz, bool DisableMultiplex);
+	void	UpdateN163Filter(int CutoffHz, bool DisableMultiplex, uint8_t N163Channels);
 	void	UpdateMixLevel(double v, bool UseSurveyMix = false);
 
 	void	Log(uint16_t Address, uint8_t Value) override;		// // //
@@ -72,6 +72,7 @@ private:
 
 	// up to 8 channels of N163
 	ChannelLevelState<int32_t> m_ChannelLevels[8];
+	uint8_t m_N163ChannelCount;
 
 	// The lower this value is, the stronger the lowpass filter is.
 	float m_alpha = 0;

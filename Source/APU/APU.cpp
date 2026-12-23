@@ -45,37 +45,41 @@ constexpr uint8_t	CAPU::FRAME_RATE_PAL		= 50;
 constexpr uint16_t	CAPU::NSF_RATE_NTSC			= 16639;
 constexpr uint16_t	CAPU::NSF_RATE_PAL			= 19997;
 
-constexpr int OPLL_TONE_NUM = 9;
-
 // based off NSFPlay emu2413's hardware patch scheme
-const uint8_t CAPU::OPLL_DEFAULT_PATCHES[OPLL_TONE_NUM][19 * 8] =
+constexpr uint8_t CAPU::OPLL_DEFAULT_PATCHES[11][19 * 8] =
 {
 	{
-#include "digital-sound-antiques/vrc7tone_nuke.h"
+#include "opll-patchsets/vrc7tone_nuke.h"
 	},
 	{
-#include "digital-sound-antiques/vrc7tone_rw.h"
+#include "opll-patchsets/vrc7tone_rw.h"
 	},
 	{
-#include "digital-sound-antiques/vrc7tone_ft36.h"
+#include "opll-patchsets/vrc7tone_ft36.h"
 	},
 	{
-#include "digital-sound-antiques/vrc7tone_ft35.h"
+#include "opll-patchsets/vrc7tone_ft35.h"
 	},
 	{
-#include "digital-sound-antiques/vrc7tone_mo.h"
+#include "opll-patchsets/vrc7tone_mo.h"
 	},
 	{
-#include "digital-sound-antiques/vrc7tone_kt2.h"
+#include "opll-patchsets/vrc7tone_kt2.h"
 	},
 	{
-#include "digital-sound-antiques/vrc7tone_kt1.h"
+#include "opll-patchsets/vrc7tone_kt1.h"
 	},
 	{
-#include "digital-sound-antiques/2413tone.h"
+#include "opll-patchsets/2413tone.h"
 	},
 	{
-#include "digital-sound-antiques/281btone.h"
+#include "opll-patchsets/281btone.h"
+	},
+	{
+#include "opll-patchsets/2413tone_nuke.h"
+	},
+	{
+#include "opll-patchsets/281btone_nuke.h"
 	},
 };
 
@@ -168,8 +172,6 @@ CAPU::CAPU(IAudioCallback *pCallback) :		// // //
 	m_iCyclesToRun(0),
 	m_iSampleRate(44100)		// // //
 {
-	m_fLevelVRC7 = 1.0f;
-
 #ifdef LOGGING
 	m_pLog = new CFile("apu_log.txt", CFile::modeCreate | CFile::modeWrite);
 	m_iFrame = 0;
@@ -321,7 +323,6 @@ void CAPU::ChangeMachineRate(int Machine, int FrameRate)		// // //
 	m_p2A03->ChangeMachine(Machine);
 	m_pMixer->SetClockRate(BaseFreq);
 
-	m_pVRC7->SetSampleSpeed(m_iSampleRate, BaseFreq, FrameRate);
 	m_iFrameCycleCount = BaseFreq / FrameRate;
 }
 
@@ -399,9 +400,15 @@ uint8_t CAPU::Read(uint16_t Address)
 
 // Expansion for famitracker
 
-int32_t CAPU::GetVol(uint8_t Chan) const	
+double CAPU::GetVol(uint8_t Chan) const
 {
 	return m_pMixer->GetChanOutput(Chan);
+}
+
+// Similar but returns the non-falloff level of a channel
+double CAPU::GetVolAbs(uint8_t Chan) const
+{
+	return m_pMixer->GetChanOutput(Chan, true);
 }
 
 uint8_t CAPU::GetSamplePos() const
@@ -482,6 +489,11 @@ int CAPU::GetMeterDecayRate() const		// // // 050B
 	return m_pMixer->GetMeterDecayRate();
 }
 
+void CAPU::TickChannelMeters()
+{
+	m_pMixer->TickChannelMeters();
+}
+
 void CAPU::LogWrite(uint16_t Address, uint8_t Value)
 {
 	for (auto& r : m_SoundChips)
@@ -560,7 +572,8 @@ void CAPUConfig::SetupMixer(
 	bool UseSurveyMix,
 	int16_t FDSLowpass,
 	int16_t N163Lowpass,
-	std::vector<int16_t> DeviceMixOffsets)
+	std::vector<int16_t> DeviceMixOffsets,
+	uint8_t N163Channels)
 {
 	m_MixerConfig = MixerConfig{
 		LowCut,
@@ -570,7 +583,8 @@ void CAPUConfig::SetupMixer(
 		UseSurveyMix,
 		FDSLowpass,
 		N163Lowpass,
-		DeviceMixOffsets
+		DeviceMixOffsets,
+		N163Channels
 	};
 }
 
@@ -591,10 +605,11 @@ Dn-FamiTracker uses NSFPlay's mixe constants as reference, in millibels
 - S5B:	-250
 */
 constexpr double SURVEY_LEVEL_DB_CORRECTION[CHIP_LEVEL_COUNT]{
+//	0., 0., 0., 0., 0., 0., 0., 0.,
 	  0.0,  // APU1
-	 -0.12, // APU2
+	 -0.13, // APU2
 	 -4.33, // VRC6
-	  8.33, // VRC7
+	  9.35, // VRC7
 	-16.11, // FDS
 	  0.0,  // MMC5
 	-16.44, // N163
@@ -614,13 +629,14 @@ by multiplying a factor into the chip's blip synth somewhere in source:
 	N163:	1.3f if single channel, else: (1.5f + (Channels - 1) / 1.5f)
 */
 constexpr double LEGACY_LEVEL_DB_CORRECTION[CHIP_LEVEL_COUNT]{
+	//0., 0., 0., 0., 0., 0., 0., 0.,
 	 0.0,   // APU1
-	-0.65,  // APU2
+	 0.40,  // APU2
 	12.15,  // VRC6
-	 9.72,  // VRC7; its own amplification is absolute
+	10.76,  // VRC7; its own amplification is absolute
 	 4.43,  // FDS
-	 1.06,  // MMC5
-	 0.25,  // N163; further dynamically calculated
+	 0.00,  // MMC5
+	 0.26,  // N163; further dynamically calculated
 	 0.89   // S5B
 };
 
@@ -639,7 +655,7 @@ void CAPUConfig::SetChipLevel(chip_level_t Chip, double LeveldB, bool SurveyMix)
 		Mix += LEGACY_LEVEL_DB_CORRECTION[Chip];
 
 	// Convert dB to linear
-	double LevelLinear = pow(10, Mix / 20.0);
+	double LevelLinear = pow(10., Mix / 20.);
 
 	m_ChipLevels[Chip] = LevelLinear;
 }

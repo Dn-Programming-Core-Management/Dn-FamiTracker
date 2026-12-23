@@ -74,6 +74,11 @@ struct MixerConfig {
 		0,		// N163Offset
 		0		// S5BOffset
 	};
+
+	// Due to how N163 channel count modifies non-multiplexed N163 mixing,
+	// it is therefore considered an internal mixer setting.
+	// range: 1-8
+	uint8_t N163Channels;
 };
 
 struct EmulatorConfig {
@@ -137,8 +142,6 @@ public:
 	~CMixer();
 
 	void	ExternalSound(int Chip);
-
-	void	AddValue(int ChanID, int Chip, int Value, int AbsValue, int FrameCycles);
 	void	SetMixing(MixerConfig cfg) {
 		m_MixerConfig = cfg;
 	}
@@ -153,23 +156,27 @@ public:
 	}
 	void	SetClockRate(uint32_t Rate);
 	void	ClearBuffer();
-	void FinishBuffer(int t);
+	void	FinishBuffer(int t);
 	int		SamplesAvail() const;
-	void	MixSamples(blip_amplitude_t *pBuffer, uint32_t Count);
-	uint32_t	GetMixSampleCount(int t) const;
 
-	void	AddSample(int ChanID, int Value);
 	int		ReadBuffer(void *Buffer);
 
-	int32_t	GetChanOutput(uint8_t Chan) const;
+	/*!	\brief Obtains the given channel's "VU" level. Multiply by 0xF for
+	*	volume meter processing.
+	*	\return The channel's "VU" level ranging from from 0.0 to 1.0
+	*/
+	double	GetChanOutput(uint8_t Chan, bool NoFalloff = false) const;
+
 	void	SetChipLevel(chip_level_t Chip, double Level);
 	uint32_t	ResampleDuration(uint32_t Time) const;
 
 	int		GetMeterDecayRate() const;		// // // 050B
 	void	SetMeterDecayRate(int Rate);		// // // 050B
 
+	void TickChannelMeters();
+
 private:
-	void StoreChannelLevel(int Channel, int Value);
+	void StoreChannelLevel(int Channel, double Value);
 	void ClearChannelLevels();
 
 	float GetAttenuation(bool UseSurveyMix) const;
@@ -181,12 +188,12 @@ private:
 	// Blip buffer object
 	Blip_Buffer	BlipBuffer;
 
-	int32_t		m_iChannels[CHANNELS];
 	uint8_t		m_iExternalChip;
 	uint32_t	m_iSampleRate;
 
 	// channel levels for volume meter
-	float		m_fChannelLevels[CHANNELS];
+	double		m_fChannelLevels[CHANNELS];
+	double		m_fChannelLevelAbs[CHANNELS]; // Unaffected by falloff rate
 	// volume meter falloff rate
 	uint32_t	m_iChanLevelFallOff[CHANNELS];
 
@@ -194,9 +201,9 @@ private:
 	MixerConfig m_MixerConfig;
 	EmulatorConfig m_EmulatorConfig;
 
-	uint8_t m_VRC7PatchSelection;
-	uint8_t m_VRC7PatchSet[19 * 8];
-	bool m_VRC7PatchUserDefined;
+	uint32_t	m_iUpdateCounter;	// tracks clocks elapsed until it should update the UI
+	double		m_fFalloffRate;
+	uint32_t	m_iFalloffDelay;
 
 	// device level gain multipliers, in linear scale
 	// default level (0dB) is at 1.0
