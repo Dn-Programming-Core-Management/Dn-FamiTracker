@@ -2227,6 +2227,11 @@ void CSoundGen::EvaluateGlobalEffects(stChanNote *NoteData, int EffColumns)
 	}
 }
 
+void CSoundGen::TickChannelMeters()
+{
+	m_pAPU->TickChannelMeters();
+}
+
 // File rendering functions
 
 bool CSoundGen::RenderToFile(LPTSTR pFile, render_end_t SongEndType, int SongEndParam, int Track)

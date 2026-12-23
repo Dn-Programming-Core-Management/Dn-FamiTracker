@@ -97,6 +97,7 @@ private:
 public:
 	void	SetMeterDecayRate(int Type) const;		// // // 050B
 	int		GetMeterDecayRate() const;		// // // 050B
+	void	TickChannelMeters();
 
 #ifdef LOGGING
 	void	Log();
@@ -144,7 +145,7 @@ private:
 	std::vector<CSoundChip*> m_SoundChips;
 
 	uint32_t	m_iSampleRate;						// // //
-	uint32_t	m_iFrameCycleCount;
+	uint32_t	m_iFrameCycleCount;					// Number of cycles in an engine tick
 	uint32_t	m_iFrameClock;
 	uint32_t	m_iCyclesToRun;						// Number of cycles to process
 

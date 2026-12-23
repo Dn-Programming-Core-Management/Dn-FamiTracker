@@ -489,6 +489,11 @@ int CAPU::GetMeterDecayRate() const		// // // 050B
 	return m_pMixer->GetMeterDecayRate();
 }
 
+void CAPU::TickChannelMeters()
+{
+	m_pMixer->TickChannelMeters();
+}
+
 void CAPU::LogWrite(uint16_t Address, uint8_t Value)
 {
 	for (auto& r : m_SoundChips)

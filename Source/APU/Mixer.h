@@ -173,6 +173,8 @@ public:
 	int		GetMeterDecayRate() const;		// // // 050B
 	void	SetMeterDecayRate(int Rate);		// // // 050B
 
+	void TickChannelMeters();
+
 private:
 	void StoreChannelLevel(int Channel, double Value);
 	void ClearChannelLevels();
@@ -199,9 +201,9 @@ private:
 	MixerConfig m_MixerConfig;
 	EmulatorConfig m_EmulatorConfig;
 
-	uint8_t m_VRC7PatchSelection;
-	uint8_t m_VRC7PatchSet[19 * 8];
-	bool m_VRC7PatchUserDefined;
+	uint32_t	m_iUpdateCounter;	// tracks clocks elapsed until it should update the UI
+	double		m_fFalloffRate;
+	uint32_t	m_iFalloffDelay;
 
 	// device level gain multipliers, in linear scale
 	// default level (0dB) is at 1.0

@@ -219,6 +219,10 @@ public:
 	*/
 	double GetChannelVolume(int Channel) const;		// // //
 
+	/* \brief Ticks the channel volume meter system in CMixer. The UI ideally calls this.
+	*/
+	void TickChannelMeters();
+
 	// Rendering
 	bool		 RenderToFile(LPTSTR pFile, render_end_t SongEndType, int SongEndParam, int Track);
 	void		 StopRendering();

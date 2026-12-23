@@ -461,6 +461,11 @@ void CFamiTrackerView::UpdateMeters()
 
 		CDC* pDC = GetDC();
 		if (pDC && pDC->m_hDC) {
+			// TODO: when we call this here, occasionally the regview notebars flicker.
+			// This needs to be investigated but it smells like another interthread data race.
+			// For now, we wait for one NTSC frame to elapse and then update the meters inside
+			// CAPU.
+			//theApp.GetSoundGenerator()->TickChannelMeters();
 			m_pPatternEditor->DrawMeters(pDC);
 			ReleaseDC(pDC);
 		}

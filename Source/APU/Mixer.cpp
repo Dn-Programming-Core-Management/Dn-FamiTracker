@@ -78,10 +78,9 @@
 #include "S5B.h"
 #include "utils/variadic_minmax.h"
 
-//#define LINEAR_MIXING
-
-static const double LEVEL_FALL_OFF_RATE = 0.6/15.0;
-static const int   LEVEL_FALL_OFF_DELAY = 3;
+static constexpr double LEVEL_FALL_OFF_RATE = 0.6/15.0;
+static constexpr uint32_t LEVEL_FALL_OFF_DELAY = 3;
+static const double LEVEL_UPDATE_CLOCKS = CAPU::BASE_FREQ_NTSC / 60.;
 
 CMixer::CMixer(CAPU* Parent)
 	: m_APU(Parent)
@@ -97,6 +96,9 @@ CMixer::CMixer(CAPU* Parent)
 	m_iSampleRate = 0;
 
 	m_iMeterDecayRate = DECAY_SLOW;		// // // 050B
+	m_fFalloffRate = LEVEL_FALL_OFF_RATE;
+	m_iFalloffDelay = LEVEL_FALL_OFF_DELAY;
+	m_iUpdateCounter = 0;
 }
 
 CMixer::~CMixer()
@@ -253,6 +255,8 @@ void CMixer::SetClockRate(uint32_t Rate)
 	for (auto * chip : m_APU->m_SoundChips) {
 		chip->SetClockRate(Rate);
 	}
+
+	m_iUpdateCounter = 0;
 }
 
 void CMixer::ClearBuffer()
@@ -265,21 +269,20 @@ int CMixer::SamplesAvail() const
 	return (int)BlipBuffer.samples_avail();
 }
 
-// Returns the channel level normalized to 0.0-1.0
-static double get_channel_level(CSoundChip& chip, int channel) {
-	double range = chip.GetChannelLevelRange(channel);
-	double level = chip.GetChannelLevel(channel);
-
-	// Clip out-of-bounds levels to the maximum allowed on the meter.
-	level = min(max(0., level), range);
-	return level / range;
-}
-
-void CMixer::FinishBuffer(int t)
+void CMixer::TickChannelMeters()
 {
-	BlipBuffer.end_frame(t);
+	// Returns the channel level normalized to 0.0-1.0
+	static auto GetChannelLevel = [&](CSoundChip &chip, int channel) {
+		double range = chip.GetChannelLevelRange(channel);
+		double level = chip.GetChannelLevel(channel);
+
+		// Clip out-of-bounds levels to the maximum allowed on the meter.
+		level = min(max(0., level), range);
+		return level / range;
+	};
 
 	for (int i = 0; i < CHANNELS; ++i) {
+		m_fChannelLevelAbs[i] = 0.;
 		// TODO: this is more complicated than 0.5.0 beta's implementation
 		if (m_iChanLevelFallOff[i] > 0) {
 			if (m_iMeterDecayRate == DECAY_FAST)		// // // 050B
@@ -291,19 +294,41 @@ void CMixer::FinishBuffer(int t)
 			if (m_iMeterDecayRate == DECAY_FAST)		// // // 050B
 				m_fChannelLevels[i] = 0;
 			else {
-				m_fChannelLevels[i] -= LEVEL_FALL_OFF_RATE;
+				m_fChannelLevels[i] -= m_fFalloffRate;
 				if (m_fChannelLevels[i] < 0)
 					m_fChannelLevels[i] = 0;
 			}
 		}
 	}
-	
-	for (auto* chip : m_APU->m_SoundChips) {
+
+	for (auto *chip : m_APU->m_SoundChips) {
 		for (int i = 0; i < chip->GetChannelCount(); i++)
 			StoreChannelLevel(
 				chip->GetFirstChannelID() + i,
-				get_channel_level(*chip, i)
+				GetChannelLevel(*chip, i)
 			);
+	}
+}
+
+void CMixer::FinishBuffer(int t)
+{
+	BlipBuffer.end_frame(t);
+
+	auto factor = t / LEVEL_UPDATE_CLOCKS;
+
+	// compensate for tick speeds slower than one NTSC frame
+	m_fFalloffRate = max(
+		LEVEL_FALL_OFF_RATE,
+		LEVEL_FALL_OFF_RATE * factor
+	);
+	m_iFalloffDelay = min(
+		LEVEL_FALL_OFF_DELAY, 
+		uint32_t(LEVEL_FALL_OFF_DELAY / factor)
+	);
+	m_iUpdateCounter += t;
+	if (m_iUpdateCounter > (uint32_t)LEVEL_UPDATE_CLOCKS) {
+		m_iUpdateCounter -= (uint32_t)LEVEL_UPDATE_CLOCKS;
+		TickChannelMeters();
 	}
 }
 
@@ -335,13 +360,14 @@ void CMixer::StoreChannelLevel(int Channel, double Value)
 		// -48 dBFS, -3dB * 16 units
 		val = 20. * log10(val) + 48.;
 		val /= 48.;
+		val = min(1.,max(val, 0.));
 		break;
 	}
 	m_fChannelLevelAbs[Channel] = val;
 
 	if (val >= m_fChannelLevels[Channel]) {
 		m_fChannelLevels[Channel] = val;
-		m_iChanLevelFallOff[Channel] = LEVEL_FALL_OFF_DELAY;
+		m_iChanLevelFallOff[Channel] = m_iFalloffDelay;
 	}
 }
 
