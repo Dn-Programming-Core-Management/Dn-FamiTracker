@@ -22,6 +22,7 @@
 #pragma once
 
 #include "SoundChip.h"
+#include "ChannelLevelState.h"
 #include "APU/digital-sound-antiques/emu2149.h"
 
 class CS5B : public CSoundChip {

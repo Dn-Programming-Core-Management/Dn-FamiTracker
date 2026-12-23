@@ -32,7 +32,6 @@
 #include <optional>
 // move to .cpp
 #include <exception>
-#include "VRC7.h"
 
 // External classes
 class C2A03;		// // //
@@ -161,8 +160,6 @@ private:
 	uint32_t	m_iSequencerClock;					// Clock for frame sequencer
 	uint32_t	m_iSequencerNext;					// // // Next value for sequencer
 	uint8_t		m_iSequencerCount;					// // // Step count for sequencer
-
-	float		m_fLevelVRC7;
 
 #ifdef LOGGING
 	CFile		  *m_pLog;

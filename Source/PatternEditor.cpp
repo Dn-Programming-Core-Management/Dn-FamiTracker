@@ -42,6 +42,7 @@
 #include "DSample.h"	// // //
 #include "SeqInstrument.h"	// // //
 #include "Instrument2A03.h"	// // //
+#include "utils/variadic_minmax.h"
 
 /*
  * CPatternEditor

@@ -72,6 +72,7 @@
 #include "2A03.h"
 #include "MMC5.h"
 #include "VRC6.h"
+#include "VRC7.h"
 #include "FDS.h"
 #include "N163.h"
 #include "S5B.h"

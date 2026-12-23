@@ -172,8 +172,6 @@ CAPU::CAPU(IAudioCallback *pCallback) :		// // //
 	m_iCyclesToRun(0),
 	m_iSampleRate(44100)		// // //
 {
-	m_fLevelVRC7 = 1.0f;
-
 #ifdef LOGGING
 	m_pLog = new CFile("apu_log.txt", CFile::modeCreate | CFile::modeWrite);
 	m_iFrame = 0;
