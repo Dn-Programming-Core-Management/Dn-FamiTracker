@@ -196,17 +196,17 @@ CSequence *CInstrumentManager::GetSequence(int InstType, int SeqType, int Index)
 	return pCol->GetSequence(Index);
 }
 
-void CInstrumentManager::SetSequence(int InstType, int SeqType, int Index, CSequence *pSeq)
+void CInstrumentManager::SetSequence(int InstType, int SeqType, int Index, std::unique_ptr<CSequence> pSeq)
 {
 	if (auto pManager = GetSequenceManager(InstType))
 		if (auto pCol = pManager->GetCollection(SeqType))
-			pCol->SetSequence(Index, pSeq);
+			pCol->SetSequence(Index, std::move(pSeq));
 }
 
-int CInstrumentManager::AddSequence(int InstType, int SeqType, CSequence *pSeq, CSeqInstrument *pInst)
+int CInstrumentManager::AddSequence(int InstType, int SeqType, std::unique_ptr<CSequence> pSeq, CSeqInstrument *pInst)
 {
 	int Index = GetFreeSequenceIndex(static_cast<inst_type_t>(InstType), SeqType, pInst);
-	if (Index != -1) SetSequence(InstType, SeqType, Index, pSeq);
+	if (Index != -1) SetSequence(InstType, SeqType, Index, std::move(pSeq));
 	return Index;
 }
 

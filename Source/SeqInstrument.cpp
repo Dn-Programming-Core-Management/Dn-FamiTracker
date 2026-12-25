@@ -32,6 +32,8 @@
 #include "Chunk.h"
 #include "ChunkRenderText.h"
 
+#include <memory>
+
 /*
  * Base class for instruments using sequences
  */
@@ -122,12 +124,11 @@ void CSeqInstrument::SaveFile(CInstrumentFile *pFile)
 bool CSeqInstrument::LoadFile(CInstrumentFile *pFile, int iVersion)
 {
 	// Sequences
-	CSequence *pSeq;
-
 	unsigned char SeqCount = CModuleException::AssertRangeFmt(pFile->ReadChar(), 0, SEQ_COUNT, "Sequence count", "%i");
 
 	// Loop through all instrument effects
 	for (unsigned i = 0; i < SeqCount; ++i) try {
+		std::unique_ptr<CSequence> pSeq;
 		if (pFile->ReadChar() != 1) {
 			SetSeqEnable(i, false);
 			SetSeqIndex(i, 0);
@@ -147,7 +148,7 @@ bool CSeqInstrument::LoadFile(CInstrumentFile *pFile, int iVersion)
 			pSeq = OldSeq.Convert(i);
 		}
 		else {
-			pSeq = new CSequence();
+			pSeq = std::make_unique<CSequence>();
 			int Count2 = Count > MAX_SEQUENCE_ITEMS ? MAX_SEQUENCE_ITEMS : Count;
 			pSeq->SetItemCount(Count2);
 			pSeq->SetLoopPoint(CModuleException::AssertRangeFmt(
@@ -161,7 +162,7 @@ bool CSeqInstrument::LoadFile(CInstrumentFile *pFile, int iVersion)
 			for (int j = 0; j < Count; ++j)
 				if (j < Count2) pSeq->SetItem(j, pFile->ReadChar());
 		}
-		int Index = m_pInstManager->AddSequence(m_iType, i, pSeq, this);
+		int Index = m_pInstManager->AddSequence(m_iType, i, std::move(pSeq), this);
 		if (Index == -1) {
 			for (unsigned int j = 0; j < i; ++j)
 				SetSequence(j, nullptr);
@@ -173,7 +174,6 @@ bool CSeqInstrument::LoadFile(CInstrumentFile *pFile, int iVersion)
 	}
 	catch (CModuleException *e) {
 		e->AppendError("At %s sequence,", GetSequenceName(i));
-		if (pSeq) delete pSeq;
 		throw;
 	}
 
@@ -241,7 +241,7 @@ CSequence *CSeqInstrument::GetSequence(int SeqType) const		// // //
 
 void CSeqInstrument::SetSequence(int SeqType, CSequence *pSeq)		// // //
 {
-	m_pInstManager->SetSequence(m_iType, SeqType, m_iSeqIndex[SeqType], pSeq);
+	m_pInstManager->SetSequence(m_iType, SeqType, m_iSeqIndex[SeqType], std::unique_ptr<CSequence>(pSeq));
 }
 
 bool CSeqInstrument::CanRelease() const

@@ -20,6 +20,8 @@
 
 #pragma once
 
+#include <memory>
+
 
 class CSequence;
 class CSeqInstrument;
@@ -46,7 +48,7 @@ public:
 		\param Index The sample index.
 		\param pSeq Pointer to the sequence.
 	*/
-	virtual void SetSequence(int InstType, int SeqType, int Index, CSequence *pSeq) = 0;
+	virtual void SetSequence(int InstType, int SeqType, int Index, std::unique_ptr<CSequence> pSeq) = 0;
 	/*!	\brief Adds a sequence into the resource container.
 		\param InstType The instrument type, which should be a member of inst_type_t.
 		\param SeqType The sequence type.
@@ -54,7 +56,7 @@ public:
 		\param pInst Pointer to the current instrument, required to return the correct sequence index.
 		\return The index of the sequence, or -1 if it is not insered.
 	*/
-	virtual int AddSequence(int InstType, int SeqType, CSequence *pSeq, CSeqInstrument *pInst) = 0;
+	virtual int AddSequence(int InstType, int SeqType, std::unique_ptr<CSequence> pSeq, CSeqInstrument *pInst) = 0;
 	/*!	\brief Accesses a DPCM sample resource.
 		\param Index The sample index.
 		\return Pointer to the sample.

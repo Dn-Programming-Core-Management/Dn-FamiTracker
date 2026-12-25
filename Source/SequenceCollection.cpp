@@ -38,9 +38,9 @@ CSequence *CSequenceCollection::GetSequence(unsigned int Index)
 	return m_pSequence[Index].get();
 }
 
-void CSequenceCollection::SetSequence(unsigned int Index, CSequence *Seq)
+void CSequenceCollection::SetSequence(unsigned int Index, std::unique_ptr<CSequence> Seq)
 {
-	m_pSequence[Index].reset(Seq);
+	m_pSequence[Index] = std::move(Seq);
 }
 
 const CSequence *CSequenceCollection::GetSequence(unsigned int Index) const

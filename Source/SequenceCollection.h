@@ -20,6 +20,9 @@
 
 #pragma once
 
+#include <memory>
+#include <vector>
+
 class CSequence;
 
 /*!
@@ -42,7 +45,7 @@ public:
 		\param Index The index value of the sequence.
 		\param Seq A pointer to the new sequence object.
 	*/
-	void SetSequence(unsigned int Index, CSequence *Seq);
+	void SetSequence(unsigned int Index, std::unique_ptr<CSequence> Seq);
 	/*!	\brief Obtains a constant sequence at a given index.
 		\param Index The index value of the sequence.
 		\returns A pointer to the sequence object, or \b nullptr if it does not exist.
