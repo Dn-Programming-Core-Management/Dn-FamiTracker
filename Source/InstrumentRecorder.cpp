@@ -19,9 +19,18 @@
 */
 
 #include "stdafx.h"
+
+// TODO can InstrumentManager.h compile without a definition of inst_type_t from Instrument.h?
+#include "Instrument.h"
 #include "InstrumentManager.h"
 #include "FamiTrackerDoc.h"
+
+#ifdef DNFT_PORTABLE
+#include "portable/SoundGenUI.h"
+#else
 #include "FamiTrackerView.h"
+#endif
+
 #include "TrackerChannel.h"
 #include "FamiTrackerViewMessage.h"
 #include "SoundGen.h"

@@ -593,7 +593,7 @@ private:
 	// Things below are for compability with older files
 	std::vector<COldSequence> m_vTmpSequences;		// // //
 
-	mutable CDocumentFile *m_pCurrentDocument;		// // //
+	mutable CDocumentFile *m_pCurrentDocument = nullptr;		// // // Only set while opening/saving a file
 
 	//
 	// End of document data

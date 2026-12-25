@@ -18,7 +18,6 @@
 ** along with this program. If not, see https://www.gnu.org/licenses/.
 */
 
-#include <vector>
 #include "stdafx.h"
 #include <afxmt.h>
 #include "../resource.h"        // // //
@@ -30,6 +29,8 @@
 #include "SequenceEditor.h"
 #include "InstrumentEditorSeq.h"
 #include "SequenceParser.h"		// // //
+#include <memory>
+#include <vector>
 
 // // // CInstrumentEditorSeq dialog
 
@@ -232,10 +233,8 @@ void CInstrumentEditorSeq::OnKeyReturn()
 
 void CInstrumentEditorSeq::OnCloneSequence()
 {
-	CSequence *pSeq = new CSequence(*m_pSequence);		// // // default copy ctor
-	int FreeIndex = m_pInstManager->AddSequence(m_iInstType, m_iSelectedSetting, pSeq, m_pInstrument.get());
+	auto pSeq = std::make_unique<CSequence>(*m_pSequence);		// // // default copy ctor
+	int FreeIndex = m_pInstManager->AddSequence(m_iInstType, m_iSelectedSetting, std::move(pSeq), m_pInstrument.get());
 	if (FreeIndex != -1)
 		SetDlgItemInt(IDC_SEQ_INDEX, FreeIndex, FALSE);
-	else if (pSeq)
-		delete pSeq;
 }
