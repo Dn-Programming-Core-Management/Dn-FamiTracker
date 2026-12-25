@@ -149,7 +149,28 @@ void CInstrument2A03::SaveFile(CInstrumentFile *pFile)
 		return;
 	}
 
-	unsigned int Count = GetSampleCount();		// // // 050B
+	// In FamiTracker samples are stored at the module level, and you can delete a sample
+	// still in use by instruments, which leaves the instrument pointing to a vacant sample
+	// slot. This is not ideal, but not trivial to change. We save these broken pointers
+	// while saving modules (to avoid losing information), but reset them to empty sample slots
+	// when exporting an instrument.
+	// 
+	// GetSampleCount() includes broken pointers, while this code does not.
+
+	// Exclude unpopulated sample slots when exporting instruments, to avoid corruption when loading them.
+	const auto GetValidSampleIdx = [this] (int i, int j) -> char {
+		char sampleIdx = GetSampleIndex(i, j);
+		if (sampleIdx > 0 && m_pInstManager->GetDSample(sampleIdx - 1)) {
+			return sampleIdx;
+		}
+		return 0;
+	};
+
+	unsigned int Count = 0;		// // // 050B
+	for (int i = 0; i < OCTAVE_RANGE; ++i)
+		for (int j = 0; j < NOTE_RANGE; ++j)
+			if (GetValidSampleIdx(i, j))
+				++Count;
 	pFile->WriteInt(Count);
 
 	bool UsedSamples[MAX_DSAMPLES];
@@ -158,7 +179,7 @@ void CInstrument2A03::SaveFile(CInstrumentFile *pFile)
 	int UsedCount = 0;
 	for (int i = 0; i < OCTAVE_RANGE; ++i) {
 		for (int j = 0; j < NOTE_RANGE; ++j) {
-			if (unsigned char Sample = GetSampleIndex(i, j)) {
+			if (unsigned char Sample = GetValidSampleIdx(i, j)) {
 				unsigned char Index = MIDI_NOTE(i, j) + 1;
 				pFile->WriteChar(Index);
 				pFile->WriteChar(Sample);

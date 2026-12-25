@@ -65,6 +65,9 @@ public:
 	LPCTSTR	GetSequenceName(int Index) const { return SEQUENCE_NAME[Index]; }		// // //
 
 private:
+	// Funnily enough, m_cSamples stores 0 for (no sample), and stores (sample ID + 1)
+	// if a sample is present. All callers of CInstrument2A03::GetSampleIndex() subtract 1
+	// when looking up a sample to play.
 	char	m_cSamples[OCTAVE_RANGE][NOTE_RANGE];				// Samples
 	char	m_cSamplePitch[OCTAVE_RANGE][NOTE_RANGE];			// Play pitch/loop
 	char	m_cSampleLoopOffset[OCTAVE_RANGE][NOTE_RANGE];		// Loop offset
