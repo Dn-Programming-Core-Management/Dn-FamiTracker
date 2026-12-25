@@ -166,16 +166,20 @@ void CInstrument2A03::SaveFile(CInstrumentFile *pFile)
 		return 0;
 	};
 
+	// The number of keys/notes assigned to a valid sample.
 	unsigned int Count = 0;		// // // 050B
 	for (int i = 0; i < OCTAVE_RANGE; ++i)
 		for (int j = 0; j < NOTE_RANGE; ++j)
 			if (GetValidSampleIdx(i, j))
 				++Count;
+	
+	// Write out Count, followed by Count key-sample assignments.
 	pFile->WriteInt(Count);
 
 	bool UsedSamples[MAX_DSAMPLES];
 	memset(UsedSamples, 0, sizeof(bool) * MAX_DSAMPLES);
 
+	// The number of samples mapped to at least one key/note.
 	int UsedCount = 0;
 	for (int i = 0; i < OCTAVE_RANGE; ++i) {
 		for (int j = 0; j < NOTE_RANGE; ++j) {
@@ -192,7 +196,7 @@ void CInstrument2A03::SaveFile(CInstrumentFile *pFile)
 		}
 	}
 
-	// Write the number
+	// Write out UsedCount, followed by UsedCount indexes and samples.
 	pFile->WriteInt(UsedCount);
 
 	// List of sample names
@@ -226,6 +230,8 @@ bool CInstrument2A03::LoadFile(CInstrumentFile *pFile, int iVersion)
 			char Sample = CModuleException::AssertRangeFmt(pFile->ReadChar(), 0, MAX_DSAMPLES, "DPCM sample assignment index", "%u");
 			if (Sample > MAX_DSAMPLES)
 				Sample = 0;
+			
+			// Map the instrument's keys/notes to the raw sample numbers.
 			SetSampleIndex(Octave, Note, Sample);
 
 			char Pitch = pFile->ReadChar();
@@ -234,7 +240,7 @@ bool CInstrument2A03::LoadFile(CInstrumentFile *pFile, int iVersion)
 			SetSamplePitch(Octave, Note, Pitch);
 
 			SetSampleDeltaValue(Octave, Note, CModuleException::AssertRangeFmt(
-				static_cast<char>(iVersion >= 24 ? pFile->ReadChar() : -1), -1, 0x7F, "DPCM sample delta value", "%i"));
+				static_cast<signed char>(iVersion >= 24 ? pFile->ReadChar() : -1), -1, 0x7F, "DPCM sample delta value", "%i"));
 		}
 		catch (CModuleException *e) {
 			e->AppendError("At note %i, octave %i,", Note + 1, Octave);
@@ -251,6 +257,9 @@ bool CInstrument2A03::LoadFile(CInstrumentFile *pFile, int iVersion)
 
 	unsigned int SampleCount = pFile->ReadInt();
 	for (unsigned int i = 0; i < SampleCount; ++i) {
+		// If a file declares more samples than it contains, skip importing missing samples.
+		if (pFile->GetPosition() >= pFile->GetLength())
+			break;
 
 		int Index = CModuleException::AssertRangeFmt(
 			pFile->ReadInt(), 0U, static_cast<unsigned>(MAX_DSAMPLES - 1), "DPCM sample index", "%u");
@@ -258,10 +267,11 @@ bool CInstrument2A03::LoadFile(CInstrumentFile *pFile, int iVersion)
 		int Len = CModuleException::AssertRangeFmt(
 			pFile->ReadInt(), 0U, static_cast<unsigned>(CDSample::MAX_NAME_SIZE - 1), "DPCM sample name length", "%u");
 
+		static_assert(CDSample::MAX_NAME_SIZE <= 256, "sample name may be longer than buffer!");
 		char SampleName[256]{};
 		pFile->Read(SampleName, Len);
 
-		int Size = pFile->ReadInt();
+		int Size = CModuleException::AssertRangeFmt(static_cast<int>(pFile->ReadInt()), 0, CDSample::MAX_SIZE, "DPCM sample size", "%i");
 		char *SampleData = new char[Size];
 		pFile->Read(SampleData, Size);
 		bool Found = false;
@@ -273,6 +283,10 @@ bool CInstrument2A03::LoadFile(CInstrumentFile *pFile, int iVersion)
 				// Assign sample
 				for (int o = 0; o < OCTAVE_RANGE; ++o) {
 					for (int n = 0; n < NOTE_RANGE; ++n) {
+						// Map the instrument's keys/notes from the raw to document sample index.
+						// TODO compile a mapping table from raw to imported sample indexes,
+						// bounding SampleCount <= OCTAVE_RANGE * NOTE_RANGE,
+						// then remap all keys' samples in one pass at the end.
 						if (GetSampleIndex(o, n) == (Index + 1) && !bAssigned[o][n]) {
 							SetSampleIndex(o, n, j + 1);
 							bAssigned[o][n] = true;
@@ -295,8 +309,12 @@ bool CInstrument2A03::LoadFile(CInstrumentFile *pFile, int iVersion)
 			e->AppendError("Insufficient DPCM sample space (maximum %d KB)", MAX_SAMPLE_SPACE / 1024);
 			e->Raise();
 		}
+
 		CDSample *pSample = new CDSample();		// // //
 		pSample->SetName(SampleName);
+
+		// How do we handle oversized samples? Ideally there would be some "build sample" factory method
+		// holding the validation logic currently in CInstrumentEditorDPCM::LoadSample...
 		pSample->SetData(Size, SampleData);
 		int FreeSample = m_pInstManager->AddDSample(pSample);		// not off-by-one
 		if (FreeSample == -1) {
@@ -316,6 +334,12 @@ bool CInstrument2A03::LoadFile(CInstrumentFile *pFile, int iVersion)
 			}
 		}
 	}
+
+	// If any key/note uses a raw sample index not in the file, remap it to "no sample present".
+	for (int o = 0; o < OCTAVE_RANGE; ++o)
+		for (int n = 0; n < NOTE_RANGE; ++n)
+			if (GetSampleIndex(o, n) != 0 && !bAssigned[o][n])
+				SetSampleIndex(o, n, 0);
 
 	return true;
 }

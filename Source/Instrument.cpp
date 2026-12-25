@@ -89,14 +89,14 @@ void CInstrumentFile::WriteChar(unsigned char Value)
 
 unsigned int CInstrumentFile::ReadInt()
 {
-	unsigned int Value;
+	unsigned int Value = 0;
 	Read(&Value, sizeof(int));
 	return Value;
 }
 
 unsigned char CInstrumentFile::ReadChar()
 {
-	unsigned char Value;
+	unsigned char Value = 0;
 	Read(&Value, sizeof(char));
 	return Value;
 }
