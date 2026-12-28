@@ -139,9 +139,6 @@ void CVRC7::EndFrame(Blip_Buffer& Output, gsl::span<int16_t> TempBuffer)
 		int32_t mix = 0;
 		// fold down MUX'ed output into a single sample
 		for (int i = 0; i < 18; i++) {
-			// write queue index
-			if (!m_WriteQueue.empty())
-				m_LastWrite = m_WriteQueue.front();
 
 			// melody and rhythm
 			int32_t raw_sample[2];
@@ -150,6 +147,7 @@ void CVRC7::EndFrame(Blip_Buffer& Output, gsl::span<int16_t> TempBuffer)
 			// As we clock the output, we must also process writes.
 			// It's like this in hardware but that doesn't make it any better.
 			if (!m_WriteQueue.empty() && m_iTimeToWrite == 0) {
+				m_LastWrite = m_WriteQueue.front();
 				OPLL_Write(&m_NukedOPLL, m_LastWrite.is_data, m_LastWrite.data);
 				// if written data, wait 84 XTAL cycles
 				// otherwise, wait 12 XTAL cycles
