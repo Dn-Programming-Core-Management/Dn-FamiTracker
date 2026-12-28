@@ -36,17 +36,23 @@ add_executable(${exe}
         version.h
 
         # Emulator cores
-        Source/APU/digital-sound-antiques/2413tone.h
-        Source/APU/digital-sound-antiques/281btone.h
-        Source/APU/digital-sound-antiques/emu2413.c
-        Source/APU/digital-sound-antiques/emu2413.h
-        Source/APU/digital-sound-antiques/vrc7tone_ft35.h
-        Source/APU/digital-sound-antiques/vrc7tone_ft36.h
-        Source/APU/digital-sound-antiques/vrc7tone_kt1.h
-        Source/APU/digital-sound-antiques/vrc7tone_kt2.h
-        Source/APU/digital-sound-antiques/vrc7tone_mo.h
-        Source/APU/digital-sound-antiques/vrc7tone_nuke.h
-        Source/APU/digital-sound-antiques/vrc7tone_rw.h
+        Source/APU/digital-sound-antiques/emu2149.c
+        Source/APU/digital-sound-antiques/emu2149.h
+
+        Source/APU/nukeykt/opll.c
+        Source/APU/nukeykt/opll.h
+
+        Source/APU/opll-patchsets/2413tone.h
+        Source/APU/opll-patchsets/281btone.h
+        Source/APU/opll-patchsets/2413tone_nuke.h
+        Source/APU/opll-patchsets/281btone_nuke.h
+        Source/APU/opll-patchsets/vrc7tone_ft35.h
+        Source/APU/opll-patchsets/vrc7tone_ft36.h
+        Source/APU/opll-patchsets/vrc7tone_kt1.h
+        Source/APU/opll-patchsets/vrc7tone_kt2.h
+        Source/APU/opll-patchsets/vrc7tone_mo.h
+        Source/APU/opll-patchsets/vrc7tone_nuke.h
+        Source/APU/opll-patchsets/vrc7tone_rw.h
 
         Source/APU/mesen/BaseFdsChannel.h
         Source/APU/mesen/FdsAudio.h
@@ -63,6 +69,10 @@ add_executable(${exe}
         Source/APU/nsfplay/xgm/devices/Sound/nes_apu.h
         Source/APU/nsfplay/xgm/devices/Sound/nes_dmc.cpp
         Source/APU/nsfplay/xgm/devices/Sound/nes_dmc.h
+        Source/APU/nsfplay/xgm/devices/Sound/nes_mmc5.cpp
+        Source/APU/nsfplay/xgm/devices/Sound/nes_mmc5.h
+        Source/APU/nsfplay/xgm/devices/Sound/nes_vrc6.cpp
+        Source/APU/nsfplay/xgm/devices/Sound/nes_vrc6.h
 
         # Libraries
         Source/Blip_Buffer/Blip_Buffer.cpp
@@ -71,16 +81,16 @@ add_executable(${exe}
         Source/FFT/FftBuffer.h
         Source/FFT/FftComplex.hpp
 
+        Source/gsl/algorithm
+        Source/gsl/assert
+        Source/gsl/byte
         Source/gsl/gsl
-        Source/gsl/gsl_algorithm
-        Source/gsl/gsl_assert
-        Source/gsl/gsl_byte
-        Source/gsl/gsl_util
-        Source/gsl/multi_span
+        Source/gsl/narrow
         Source/gsl/pointers
         Source/gsl/span
         Source/gsl/span_ext
-        Source/gsl/string_span
+        Source/gsl/util
+        Source/gsl/zstring
 
         Source/json/json.hpp
 
@@ -152,10 +162,8 @@ add_executable(${exe}
         # Sources
         Source/APU/2A03.cpp
         Source/APU/2A03.h
-        Source/APU/2A03Chan.h
         Source/APU/APU.cpp
         Source/APU/APU.h
-        Source/APU/Channel.h
         Source/APU/ChannelLevelState.h
         Source/APU/FDS.cpp
         Source/APU/FDS.h
@@ -169,16 +177,12 @@ add_executable(${exe}
         Source/APU/S5B.h
         Source/APU/SoundChip.cpp
         Source/APU/SoundChip.h
-        Source/APU/SoundChip2.cpp
-        Source/APU/SoundChip2.h
-        Source/APU/Square.cpp
-        Source/APU/Square.h
         Source/APU/Types.h
         Source/APU/VRC6.cpp
         Source/APU/VRC6.h
         Source/APU/VRC7.cpp
         Source/APU/VRC7.h
-		
+
         Source/AboutDlg.cpp
         Source/AboutDlg.h
         Source/Accelerator.cpp

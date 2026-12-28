@@ -72,16 +72,17 @@ add_custom_command(
     COMMENT "Making help file."
     VERBATIM)
 
-# update changelog
+# update templated pages
 add_custom_command(
-    OUTPUT  ${DNHELP_SRC_DIR}/changelog.htm
-            ${DNHELP_SRC_DIR}/license.htm
-    DEPENDS ${DNHELP_SRC_DIR}/changelog-template.htm
-            ${DNHELP_SRC_DIR}/license-template.htm
-            CHANGELOG.md
+    OUTPUT  ${DNHELP_SRC_DIR}/license.htm
+            ${DNHELP_SRC_DIR}/changelog.htm
+    DEPENDS ${DNHELP_SRC_DIR}/license-template.htm
+            ${CMAKE_CURRENT_SOURCE_DIR}/Source/drivers/asm/LICENSE.md
             LICENSE.md
-    WORKING_DIRECTORY ${DNHELP_SRC_DIR}
-    COMMAND call ${DNHELP_SRC_DIR}/update-htm-templates
+            ${DNHELP_SRC_DIR}/changelog-template.htm
+            CHANGELOG.md
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    COMMAND call cmake_patch_hlp_templates.bat ${DNHELP_SRC_DIR}
     COMMENT "Updating templated pages."
     VERBATIM)
 
