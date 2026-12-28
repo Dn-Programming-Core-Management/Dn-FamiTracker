@@ -728,7 +728,7 @@ ft_limit_freq_lo:
 	.byte >0						; 2A03 dpcm
 	.byte >LIMIT_PERIOD_VRC6		; VRC6
 	.byte >LIMIT_PERIOD_VRC6		; VRC6
-	.byte >LIMIT_PERIOD_2A03		; VRC7
+	.byte >LIMIT_PERIOD_VRC7		; VRC7
 	.byte >LIMIT_PERIOD_VRC6		; FDS
 	.byte >LIMIT_PERIOD_2A03		; MMC5
 	.byte >LIMIT_PERIOD_N163		; N163
@@ -740,7 +740,7 @@ ft_limit_freq_hi:
 	.byte <0						; 2A03 dpcm
 	.byte <LIMIT_PERIOD_VRC6		; VRC6
 	.byte <LIMIT_PERIOD_VRC6		; VRC6
-	.byte <LIMIT_PERIOD_2A03		; VRC7
+	.byte <LIMIT_PERIOD_VRC7		; VRC7
 	.byte <LIMIT_PERIOD_VRC6		; FDS
 	.byte <LIMIT_PERIOD_2A03		; MMC5
 	.byte <LIMIT_PERIOD_N163		; N163

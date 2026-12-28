@@ -1121,23 +1121,15 @@ ft_cmd_retrigger:
 	cmp #CHAN_TRI
 	bne :++
 	jsr ft_get_pattern_byte
-	beq :+		; X00 disables triangle trill
-	sta var_Linear_Counter
+	bne :+		; X00 disables triangle trill
+	lda #$7F
 
+:	sta var_Linear_Counter
 	lda var_ch_LengthCounter + APU_TRI
 	and #<~lencount::HALT
 	ora #lencount::TRI_RETRIG
 	sta var_ch_LengthCounter + APU_TRI
-	jmp :++
-:
-	lda #$7F
-	sta var_Linear_Counter
-	lda var_ch_LengthCounter + APU_TRI
-	and #<~lencount::TRI_RETRIG
-	ora #lencount::HALT
-	sta var_ch_LengthCounter + APU_TRI
-:
-	rts
+:	rts
 ; Effect: DPCM pitch setting
 ft_cmd_dpcm_pitch:
 .if .defined(USE_DPCM)

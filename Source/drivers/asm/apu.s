@@ -249,15 +249,13 @@ ft_update_2a03:
 @EndTriangleVolume:
 	; Period table isn't limited to $7FF anymore
 	lda var_ch_PeriodCalcHi + APU_TRI
-	and #$F8
+	and #>~LIMIT_PERIOD_2A03
 	beq @TimerOverflow3
 	lda #<LIMIT_PERIOD_2A03
 	sta var_ch_PeriodCalcHi + APU_TRI
 	lda #>LIMIT_PERIOD_2A03
 	sta var_ch_PeriodCalcLo + APU_TRI
 @TimerOverflow3:
-;	lda #$08
-;	sta $4009
 	lda var_ch_PeriodCalcLo + APU_TRI
 	sta $400A
 	lda var_ch_LengthCounter + APU_TRI
