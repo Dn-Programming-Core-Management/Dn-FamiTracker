@@ -40,7 +40,7 @@ protected:
 protected:
 	// // //
 	bool	m_bHardwareEnvelope;	// // // constant volume flag
-	bool	m_bEnvelopeLoop;		// // // Length counter halt flag / triangle control flag
+	bool	m_bEnvelopeLoop;		// // // Length counter halt flag / Envelope loop flag / Triangle linear counter control flag
 	bool	m_bResetEnvelope;		// // // trigger length counter
 	int		m_iLengthCounter;		// // //
 };
