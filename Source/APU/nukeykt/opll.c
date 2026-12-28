@@ -1108,7 +1108,3 @@ void OPLL_Write(opll_t *chip, uint32_t port, uint8_t data) {
         chip->write_a |= 1;
     }
 }
-
-uint32_t OPLL_GetChannelIndex(uint32_t i) {
-    return ch_offset[i];
-}
