@@ -103,7 +103,8 @@ private:
 
 	// There are 9 channels internally.
 	// In rhythm mode, the last 3 tone channels are shared by 5 rhythm patches.
-	ChannelLevelState<int32_t> m_ChannelLevels[10];
+	// VRC7 (DS1001) permanently turns on rhythm mode, but disconnects the rhythm DAC.
+	ChannelLevelState<int32_t> m_ChannelLevels[9];
 
 	// let its own blip buffer resample the audio
 	Blip_Buffer	m_BlipVRC7;

@@ -43,9 +43,15 @@ static constexpr int PatchsetToNuked[PATCH_COUNT] = {
 	opll_type_ymf281b,
 };
 
-// TODO: make a similar mapping for melody mode
+// 8 cycles offset?
 static constexpr int CycleToChannel[18]{
-	8, 7, 6, 7, 8, 7, 8, 6, 0, 1, 2, 7, 8, 9, 3, 4, 5, 9
+	7, 8,    // rhythm
+	6, 7, 8, // melody
+	6, 7, 8, // rhythm
+	0, 1, 2, // melody
+	6, 7, 8, // rhythm
+	3, 4, 5, // melody
+	6,       // rhythm
 };
 
 CVRC7::CVRC7()
