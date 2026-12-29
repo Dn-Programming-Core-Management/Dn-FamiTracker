@@ -1,6 +1,6 @@
 /*
 ** Dn-FamiTracker - NES/Famicom sound tracker
-** Copyright (C) 2020-2025 D.P.C.M.
+** Copyright (C) 2020-2026 D.P.C.M.
 ** FamiTracker Copyright (C) 2005-2020 Jonathan Liss
 ** 0CC-FamiTracker Copyright (C) 2014-2018 HertzDevil
 **
@@ -344,6 +344,13 @@ void CVRC7Channel::ClearRegisters()
 
 void CVRC7Channel::RegWrite(unsigned char Reg, unsigned char Value)
 {
+	// In the NSF driver, we wait 12 XTAL cycles after address write
+	// and 84 XTAL cycles after data write
+	// in M2 terms, it's 6 and 42 cycles respectively.
+	// We give some overhead for CVRC7 to catch up, as it will also
+	// implement the write delays there.
 	WriteRegister(0x9010, Reg);
+	AddCycles(6);
 	WriteRegister(0x9030, Value);
+	AddCycles(42);
 }

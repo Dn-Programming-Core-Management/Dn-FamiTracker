@@ -72,21 +72,21 @@
 #include "2A03.h"
 #include "MMC5.h"
 #include "VRC6.h"
+#include "VRC7.h"
 #include "FDS.h"
 #include "N163.h"
 #include "S5B.h"
 #include "utils/variadic_minmax.h"
 
-//#define LINEAR_MIXING
-
-static const float LEVEL_FALL_OFF_RATE = 0.6f;
-static const int   LEVEL_FALL_OFF_DELAY = 3;
+static constexpr double LEVEL_FALL_OFF_RATE = 0.6/15.0;
+static constexpr uint32_t LEVEL_FALL_OFF_DELAY = 3;
+static const double LEVEL_UPDATE_CLOCKS = CAPU::BASE_FREQ_NTSC / 60.;
 
 CMixer::CMixer(CAPU* Parent)
 	: m_APU(Parent)
 {
-	memset(m_iChannels, 0, sizeof(int32_t) * CHANNELS);
-	memset(m_fChannelLevels, 0, sizeof(float) * CHANNELS);
+	memset(m_fChannelLevels, 0, sizeof(double) * CHANNELS);
+	memset(m_fChannelLevelAbs, 0, sizeof(double) * CHANNELS);
 	memset(m_iChanLevelFallOff, 0, sizeof(uint32_t) * CHANNELS);
 
 	for (auto i : m_ChipLevels)
@@ -96,6 +96,9 @@ CMixer::CMixer(CAPU* Parent)
 	m_iSampleRate = 0;
 
 	m_iMeterDecayRate = DECAY_SLOW;		// // // 050B
+	m_fFalloffRate = LEVEL_FALL_OFF_RATE;
+	m_iFalloffDelay = LEVEL_FALL_OFF_DELAY;
+	m_iUpdateCounter = 0;
 }
 
 CMixer::~CMixer()
@@ -204,14 +207,18 @@ void CMixer::RecomputeEmuMixState()
 	);
 
 	// Update per-chip filtering and emulation
-	chipN163.UpdateN163Filter(m_MixerConfig.N163Lowpass, m_EmulatorConfig.N163DisableMultiplexing);
+	chipN163.UpdateN163Filter(
+		m_MixerConfig.N163Lowpass,
+		m_EmulatorConfig.N163DisableMultiplexing,
+		m_MixerConfig.N163Channels
+	);
 	chipFDS.UpdateFDSFilter(m_MixerConfig.FDSLowpass);
 
 	// Update the patch ROM for the VRC7 chip
 	ASSERT(!m_EmulatorConfig.UseOPLLPatchBytes.empty());
 	ASSERT(m_EmulatorConfig.UseOPLLPatchBytes.size() == 19 * 8);
 
-	chipVRC7.UpdatePatchSet(
+	chipVRC7.SetPatchSet(
 		m_EmulatorConfig.UseOPLLPatchSet,
 		m_EmulatorConfig.UseOPLLExt,
 		&m_EmulatorConfig.UseOPLLPatchBytes[0]);
@@ -248,6 +255,8 @@ void CMixer::SetClockRate(uint32_t Rate)
 	for (auto * chip : m_APU->m_SoundChips) {
 		chip->SetClockRate(Rate);
 	}
+
+	m_iUpdateCounter = 0;
 }
 
 void CMixer::ClearBuffer()
@@ -260,28 +269,20 @@ int CMixer::SamplesAvail() const
 	return (int)BlipBuffer.samples_avail();
 }
 
-static int get_channel_level(CSoundChip& chip, int channel) {
-	int max = chip.GetChannelLevelRange(channel);
-	int level = chip.GetChannelLevel(channel);
-
-	// Clip out-of-bounds levels to the maximum allowed on the meter.
-	level = min(level, max);
-
-	int out = level * 16 / (max + 1);
-	ASSERT(0 <= out && out <= 15);
-
-	// Ensure that the division process never clips small levels to 0.
-	if (level > 0 && out <= 0) {
-		out = 1;
-	}
-	return out;
-}
-
-void CMixer::FinishBuffer(int t)
+void CMixer::TickChannelMeters()
 {
-	BlipBuffer.end_frame(t);
+	// Returns the channel level normalized to 0.0-1.0
+	static auto GetChannelLevel = [&](CSoundChip &chip, int channel) {
+		double range = chip.GetChannelLevelRange(channel);
+		double level = chip.GetChannelLevel(channel);
+
+		// Clip out-of-bounds levels to the maximum allowed on the meter.
+		level = min(max(0., level), range);
+		return level / range;
+	};
 
 	for (int i = 0; i < CHANNELS; ++i) {
+		m_fChannelLevelAbs[i] = 0.;
 		// TODO: this is more complicated than 0.5.0 beta's implementation
 		if (m_iChanLevelFallOff[i] > 0) {
 			if (m_iMeterDecayRate == DECAY_FAST)		// // // 050B
@@ -293,16 +294,41 @@ void CMixer::FinishBuffer(int t)
 			if (m_iMeterDecayRate == DECAY_FAST)		// // // 050B
 				m_fChannelLevels[i] = 0;
 			else {
-				m_fChannelLevels[i] -= LEVEL_FALL_OFF_RATE;
+				m_fChannelLevels[i] -= m_fFalloffRate;
 				if (m_fChannelLevels[i] < 0)
 					m_fChannelLevels[i] = 0;
 			}
 		}
 	}
-	
-	for (auto* chip : m_APU->m_SoundChips) {
+
+	for (auto *chip : m_APU->m_SoundChips) {
 		for (int i = 0; i < chip->GetChannelCount(); i++)
-			StoreChannelLevel(chip->GetFirstChannelID() + i, get_channel_level(*chip, i));
+			StoreChannelLevel(
+				chip->GetFirstChannelID() + i,
+				GetChannelLevel(*chip, i)
+			);
+	}
+}
+
+void CMixer::FinishBuffer(int t)
+{
+	BlipBuffer.end_frame(t);
+
+	auto factor = t / LEVEL_UPDATE_CLOCKS;
+
+	// compensate for tick speeds slower than one NTSC frame
+	m_fFalloffRate = max(
+		LEVEL_FALL_OFF_RATE,
+		LEVEL_FALL_OFF_RATE * factor
+	);
+	m_iFalloffDelay = min(
+		LEVEL_FALL_OFF_DELAY, 
+		uint32_t(LEVEL_FALL_OFF_DELAY / factor)
+	);
+	m_iUpdateCounter += t;
+	if (m_iUpdateCounter > (uint32_t)LEVEL_UPDATE_CLOCKS) {
+		m_iUpdateCounter -= (uint32_t)LEVEL_UPDATE_CLOCKS;
+		TickChannelMeters();
 	}
 }
 
@@ -310,39 +336,45 @@ void CMixer::FinishBuffer(int t)
 // Mixing
 //
 
-void CMixer::AddValue(int ChanID, int Chip, int Value, int AbsValue, int FrameCycles)
-{
-	// Add sound to mixer
-	//
-
-	int Delta = Value - m_iChannels[ChanID];
-	StoreChannelLevel(ChanID, AbsValue);
-	m_iChannels[ChanID] = Value;
-}
-
 int CMixer::ReadBuffer(void *Buffer)
 {
 	return BlipBuffer.read_samples((blip_amplitude_t*)Buffer, BlipBuffer.samples_avail());
 }
 
-int32_t CMixer::GetChanOutput(uint8_t Chan) const
+double CMixer::GetChanOutput(uint8_t Chan, bool NoFalloff) const
 {
-	return (int32_t)m_fChannelLevels[Chan];
+	if (NoFalloff) return m_fChannelLevelAbs[Chan];
+	else return m_fChannelLevels[Chan];
+	return 0.;
 }
 
-void CMixer::StoreChannelLevel(int Channel, int Value)
+void CMixer::StoreChannelLevel(int Channel, double Value)
 {
-	int AbsVol = abs(Value);
+	auto val = abs(Value);
+	switch (Channel) {
+	case CHANID_VRC7_CH1: case CHANID_VRC7_CH2: case CHANID_VRC7_CH3:
+	case CHANID_VRC7_CH4: case CHANID_VRC7_CH5: case CHANID_VRC7_CH6:
+	case CHANID_S5B_CH1: case CHANID_S5B_CH2: case CHANID_S5B_CH3:
+		// convert to dBFS+1 scale for log audio
+		// mainly 5B and VRC7
+		// -48 dBFS, -3dB * 16 units
+		val = 20. * log10(val) + 48.;
+		val /= 48.;
+		val = min(1.,max(val, 0.));
+		break;
+	}
+	m_fChannelLevelAbs[Channel] = val;
 
-	if (float(AbsVol) >= m_fChannelLevels[Channel]) {
-		m_fChannelLevels[Channel] = float(AbsVol);
-		m_iChanLevelFallOff[Channel] = LEVEL_FALL_OFF_DELAY;
+	if (val >= m_fChannelLevels[Channel]) {
+		m_fChannelLevels[Channel] = val;
+		m_iChanLevelFallOff[Channel] = m_iFalloffDelay;
 	}
 }
 
 void CMixer::ClearChannelLevels()
 {
-	memset(m_fChannelLevels, 0, sizeof(float) * CHANNELS);
+	memset(m_fChannelLevels, 0, sizeof(double) * CHANNELS);
+	memset(m_fChannelLevelAbs, 0, sizeof(double) * CHANNELS);
 	memset(m_iChanLevelFallOff, 0, sizeof(uint32_t) * CHANNELS);
 }
 

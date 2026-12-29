@@ -1,6 +1,6 @@
 /*
 ** Dn-FamiTracker - NES/Famicom sound tracker
-** Copyright (C) 2020-2025 D.P.C.M.
+** Copyright (C) 2020-2026 D.P.C.M.
 ** FamiTracker Copyright (C) 2005-2020 Jonathan Liss
 ** 0CC-FamiTracker Copyright (C) 2014-2018 HertzDevil
 **
@@ -84,7 +84,8 @@ BOOL CConfigEmulation::OnInitDialog()
 
 	// VRC7
 	CComboBox* pVRC7Patch = static_cast<CComboBox*>(GetDlgItem(IDC_COMBO_VRC7_PATCH));
-	pVRC7Patch->AddString("j0CC-FT 0.6.2 by Nuke.YTK (3/20/2019)");
+	// TODO: make a dict between VRC7_PATCH enum and description
+	pVRC7Patch->AddString("Nuke.YTK VRC7 Tone (1/5/2023)");
 	pVRC7Patch->AddString("FT 0.4.0 by rainwarrior (8/01/2012)");
 	pVRC7Patch->AddString("FT 0.3.6 by quietust(1/18/2004)");
 	pVRC7Patch->AddString("FT 0.3.5 by Mitsutaka Okazaki (6/24/2001)");
@@ -93,6 +94,8 @@ BOOL CConfigEmulation::OnInitDialog()
 	pVRC7Patch->AddString("Patch set 1 by kevtris (11/14/1999)");
 	pVRC7Patch->AddString("2413 Tone");
 	pVRC7Patch->AddString("281B Tone");
+	pVRC7Patch->AddString("Nuke.YTK YM2413 Tone (12/29/2019)");
+	pVRC7Patch->AddString("Nuke.YTK YMF281B Tone (2/15/2020)");
 	pVRC7Patch->SetCurSel(pSettings->Emulation.iVRC7Patch);
 
 	CPropertyPage::OnInitDialog();

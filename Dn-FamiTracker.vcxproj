@@ -212,7 +212,7 @@
     </ResourceCompile>
     <Link>
       <AdditionalDependencies>Dbghelp.lib;winmm.lib;comctl32.lib;Avrt.lib;Version.lib;htmlhelp.lib;nafxcwd.lib;Libcmtd.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <GenerateDebugInformation>DebugFastLink</GenerateDebugInformation>
+      <GenerateDebugInformation>DebugFull</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <DataExecutionPrevention>true</DataExecutionPrevention>
       <AdditionalLibraryDirectories>$(LibraryPath);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
@@ -252,7 +252,7 @@
     </ResourceCompile>
     <Link>
       <AdditionalDependencies>Dbghelp.lib;winmm.lib;comctl32.lib;Avrt.lib;Version.lib;htmlhelp.lib;MSVCRTD.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <GenerateDebugInformation>DebugFastLink</GenerateDebugInformation>
+      <GenerateDebugInformation>DebugFull</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <DataExecutionPrevention>true</DataExecutionPrevention>
       <AdditionalLibraryDirectories>$(LibraryPath);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
@@ -293,7 +293,7 @@
     </ResourceCompile>
     <Link>
       <AdditionalDependencies>Dbghelp.lib;winmm.lib;comctl32.lib;Avrt.lib;Version.lib;htmlhelp.lib;nafxcwd.lib;Libcmtd.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <GenerateDebugInformation>DebugFastLink</GenerateDebugInformation>
+      <GenerateDebugInformation>DebugFull</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <DataExecutionPrevention>true</DataExecutionPrevention>
       <AdditionalLibraryDirectories>$(LibraryPath);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
@@ -334,7 +334,7 @@
     </ResourceCompile>
     <Link>
       <AdditionalDependencies>Dbghelp.lib;winmm.lib;comctl32.lib;Avrt.lib;Version.lib;htmlhelp.lib;MSVCRTD.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <GenerateDebugInformation>DebugFastLink</GenerateDebugInformation>
+      <GenerateDebugInformation>DebugFull</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <DataExecutionPrevention>true</DataExecutionPrevention>
       <AdditionalLibraryDirectories>$(LibraryPath);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
@@ -520,9 +520,9 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Source\APU\digital-sound-antiques\emu2149.c" />
-    <ClCompile Include="Source\APU\digital-sound-antiques\emu2413.c" />
     <ClCompile Include="Source\APU\nsfplay\xgm\devices\Sound\nes_mmc5.cpp" />
     <ClCompile Include="Source\APU\nsfplay\xgm\devices\Sound\nes_vrc6.cpp" />
+    <ClCompile Include="Source\APU\nukeykt\opll.c" />
     <ClCompile Include="Source\ConfigEmulation.cpp" />
     <ClCompile Include="Source\ConfigGUI.cpp" />
     <ClCompile Include="Source\APU\FDS.cpp" />
@@ -699,10 +699,43 @@
     <ClInclude Include="Source\APU\digital-sound-antiques\emu2149.h" />
     <ClInclude Include="Source\APU\nsfplay\xgm\devices\Sound\nes_mmc5.h" />
     <ClInclude Include="Source\APU\nsfplay\xgm\devices\Sound\nes_vrc6.h" />
+    <ClInclude Include="Source\APU\nukeykt\opll.h" />
+    <ClInclude Include="Source\APU\opll-patchsets\2413tone.h">
+      <DeploymentContent>false</DeploymentContent>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\2413tone_nuke.h">
+      <DeploymentContent>false</DeploymentContent>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\281btone.h">
+      <DeploymentContent>false</DeploymentContent>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\281btone_nuke.h">
+      <DeploymentContent>false</DeploymentContent>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\vrc7tone_ft35.h">
+      <DeploymentContent>false</DeploymentContent>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\vrc7tone_ft36.h">
+      <DeploymentContent>false</DeploymentContent>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\vrc7tone_kt1.h">
+      <DeploymentContent>false</DeploymentContent>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\vrc7tone_kt2.h">
+      <DeploymentContent>false</DeploymentContent>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\vrc7tone_mo.h">
+      <DeploymentContent>false</DeploymentContent>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\vrc7tone_nuke.h">
+      <DeploymentContent>false</DeploymentContent>
+    </ClInclude>
+    <ClInclude Include="Source\APU\opll-patchsets\vrc7tone_rw.h">
+      <DeploymentContent>false</DeploymentContent>
+    </ClInclude>
     <ClInclude Include="Source\ConfigEmulation.h" />
     <ClInclude Include="Source\ConfigGUI.h" />
     <ClInclude Include="Source\APU\ChannelLevelState.h" />
-    <ClInclude Include="Source\APU\digital-sound-antiques\emu2413.h" />
     <ClInclude Include="Source\APU\FDS.h" />
     <ClInclude Include="Source\APU\mesen\BaseFdsChannel.h" />
     <ClInclude Include="Source\APU\mesen\FdsAudio.h" />
@@ -955,7 +988,6 @@
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="compile-chm.bat" />
     <None Include="Dn-FamiTracker.reg" />
     <None Include="resource_version_update.py" />
     <None Include="res\Document.ico" />
@@ -1007,7 +1039,6 @@
     <None Include="Source\drivers\asm\vrc7.s" />
     <None Include="Source\drivers\build.cmd" />
     <None Include="Source\resampler\resample.inl" />
-    <None Include="update-changelog-htm.bat" />
   </ItemGroup>
   <ItemGroup>
     <Manifest Include="res\Dn-FamiTracker.manifest">

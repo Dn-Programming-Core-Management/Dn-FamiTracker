@@ -6,11 +6,11 @@ Written by D.P.C.M.
 
 Version 0.5.3.9
 
-Last updated: 2026-12-08
+Last updated: 2026-12-28
 
 ---
 
-## Unreleased - 2026-12-08
+## Unreleased - 2026-12-28
 
 ### Breaking changes
 
@@ -19,7 +19,8 @@ Last updated: 2026-12-08
 ### Important changes
 
 - Update MMC5, VRC6, and S5B emulation cores (@eulyderg #417)
-- Add LLM / AI usage policy (@Gumball2415 #435)
+- Add LLM / AI usage policy (@Gumball2415 #437)
+- Replace VRC7/OPLL core with Nuked-OPLL (@Gumball2415 #321 #435)
 
 ### Improvements
 
@@ -31,10 +32,21 @@ Last updated: 2026-12-08
 	- MMC5 also now has proper nonlinear mixing.
 - Port VRC6 to new CSoundChip and NSFPlay emulation core (@Gumball2415 @eulyderg #325 #417)
 	- VRC6 sawtooth volume meter reads the register value rather than the actual output, the only practical difference being that the meter now displays volume level 1 correctly.
+- Refactor NSF driver VRC7 Fnum/Bnum division routine (@Gumball2415 #437)
+- Fix NSF driver linear / length counter handling (@TakuikaNinja @Gumball2415 #235 #437)
+- Affect N163 mixing on mixer/emulation state change instead of per-clock (@Gumball2415 #437)
+- Use raw channel output for register view note visualization (@Gumball2415 #437)
+- Implement dbFS scaled volume meters for VRC7 and S5B (@Gumball2415 #437)
 
 ### Bug fixes
 
 - Replace the old CSoundChip, CChannel, and 2A03Chan classes (@Gumball2415 @eulyderg #29 #417)
+- Update channel volume meters every NTSC NES frame (@nyanpasu64 @Gumball2415 #29 #437)
+- Implement two-way pattern error validation (@Gumball2415 #165 #437)
+- Pre-initialize driver-owned variables (@MrSaturnBoing @Gumball2415 #420 #437)
+- Refactor triangle channel linear / length counter handling (@Gumball2415 #437)
+- Refactor Blip_Synth DC drift fix (@nyanpasu64 @Gumball2415 #437)
+- Fix expansion audio mix calibration to match legacy / survey levels (@Gumball2415 #437)
 
 ### Internal
 
@@ -45,7 +57,10 @@ Last updated: 2026-12-08
 - Build CC65 binaries with msbuild instead of MSYS2 (@Gumball2415 #434)
 - Update all workflow actions (@Gumball2415 #434 #411)
 - Refactor CC65 binary caching (@Gumball2415 #434)
-- Fix file and document links in GitHub Markdown docs (@Gumball2415 #435)
+- Fix file and document links in GitHub Markdown docs (@Gumball2415 #437)
+- Annotate NSF driver variables and note initialization (@Gumball2415 #437)
+- Change `.pdb` debug symbol generation flag to `/DEBUG:FULL` (@Gumball2415 #437)
+- Bump libsamplerate project platform toolset to v145 (@Gumball2415 #437)
 
 
 
