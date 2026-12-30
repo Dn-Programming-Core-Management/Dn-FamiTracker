@@ -210,7 +210,7 @@ var_Linear_Counter:		 .res 1						; Triangle linear counter value
 ; LLLL LTHC
 ; |||| |||+-- Constant volume flag (m_bResetEnvelope)
 ; |||| ||+--- Length counter halt (m_bEnvelopeLoop)
-; |||| |+---- Triangle retrigger linear counter
+; |||| |+---- Triangle retrigger linear counter (m_bRetrigger)
 ; ++++ +----- Length counter load
 .enum lencount
 	CONST_VOL	= %001		; m_bResetEnvelope
@@ -520,11 +520,11 @@ USE_PADJMP = 1  ; disable if you don't need FDS write protection
 	.local @padcount
 	@padcount = endpad-startpad+1
 	.if condition && USE_PADJMP
-.assert * = LOAD+((startpad-$8000) & $FFFF), warning, .sprintf("padding does not start at $%04X", startpad)
+.assert * = LOAD+((startpad-$8000) & $FFFF), warning, .sprintf("Padding does not start at $%04X.", startpad)
 		.repeat (@padcount)
 			nop
 		.endrep
-.assert * = LOAD+((endpad-$8000) & $FFFF)+1, warning, .sprintf("padding does not end after $%04X", endpad)
+.assert * = LOAD+((endpad-$8000) & $FFFF)+1, warning, .sprintf("Padding does not end after $%04X.", endpad)
 	.endif
 .endmacro
 
@@ -535,11 +535,11 @@ USE_PADJMP = 1  ; disable if you don't need FDS write protection
 	; count: bytes in total that the padding takes; must be more than 3
 	; count = (endpad - startpad)
 	.if condition && USE_PADJMP
-.assert * = LOAD+((startpad-$8000) & $FFFF), warning, .sprintf("padding does not start at $%04X", startpad)
-			jump
-.assert * = LOAD+((startpad+3-$8000) & $FFFF), warning, "jump command is not 3 bytes long"
-			padnop (startpad+3), endpad, condition
-.assert * = LOAD+((endpad-$8000) & $FFFF)+1, warning, .sprintf("padding does not end after $%04X", endpad)
+		.assert * = LOAD+((startpad-$8000) & $FFFF), warning, .sprintf("Padding does not start at $%04X.", startpad)
+		jump
+		.assert * = LOAD+((startpad+3-$8000) & $FFFF), warning, "Jump command may not be 3 bytes long."
+		padnop (startpad+3), endpad, condition
+		.assert * = LOAD+((endpad-$8000) & $FFFF)+1, warning, .sprintf("Padding does not end after $%04X.", endpad)
 	.else
 		jump
 	.endif

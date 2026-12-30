@@ -409,11 +409,11 @@ ft_vrc7_get_freq:
 	lda ft_note_table_vrc7_l, y
 	sta var_ch_TimerPeriodLo, x
 	lda ft_note_table_vrc7_h, y
+	sta var_ch_TimerPeriodHi, x
 
 	; FDS scratch write padding: guard $A000-$A002
 	padjmp $9FFD, $A002, .defined(USE_ALL) && .defined(PACKAGE)
 
-	sta var_ch_TimerPeriodHi, x
 
 :	lda ACC
 	sta var_ch_vrc7_Bnum - VRC7_OFFSET, x
@@ -422,7 +422,8 @@ ft_vrc7_get_freq:
 	tay
 
 	; FDS scratch write padding: guard $A000-$A002
-	jmppad {jmp ft_set_trigger}, $9FFC, $A002, .defined(USE_ALL) && .not .defined(PACKAGE)
+	jmppad {jmp ft_set_trigger}, $9FFD, $A002, .defined(USE_ALL) && .not .defined(PACKAGE)
+
 
 ft_vrc7_get_freq_only:
 	tya

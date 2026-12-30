@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # NSF engine kernel compiler
 # Python port of build_engine.lua
-# Copyright 2025 Persune, GPL-3.0
+# Copyright 2026 Persune, GPL-3.0
 # build_engine.lua Copyright 2017 HertzDevil, GPL-2.0
 
 import re, subprocess, os, time, argparse

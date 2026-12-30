@@ -165,7 +165,6 @@ ft_update_2a03:
 	lda #$08
 	sta $4000, y								; $4001/4005
 	iny
-	;jsr @KillSweepUnit							; test
 	lda var_ch_PeriodCalcLo + APU_OFFSET, x
 	sta $4000, y								; $4002/4006
 	iny
@@ -191,7 +190,7 @@ ft_update_2a03:
 	ora var_ch_PeriodCalcHi + APU_OFFSET, x
 	sta $4000, y								; $4003/4007
 	jmp @DoneSquare
-	
+
 @KillSquare:
 	lda #$30
 	sta $4000, y								; $4000/4004
@@ -258,10 +257,19 @@ ft_update_2a03:
 @TimerOverflow3:
 	lda var_ch_PeriodCalcLo + APU_TRI
 	sta $400A
+	; write frequency if a note has been triggered
+	lda var_ch_Trigger + APU_TRI
+	bne :+
+	; if a retrigger command is active, always write
 	lda var_ch_LengthCounter + APU_TRI
-	and #lencount::CONST_VOL|lencount::HALT|lencount::TRI_RETRIG
-	beq @SkipTriangleKill
+	and #lencount::TRI_RETRIG
+	bne :+
+	; only write once if Sxx/S8x command is active; we must've written it
+	; already by this point
 	lda var_ch_LengthCounter + APU_TRI
+	and #lencount::CONST_VOL|lencount::HALT
+	bne @SkipTriangleKill
+:	lda var_ch_LengthCounter + APU_TRI
 	and #lencount::VALUE
 	ora var_ch_PeriodCalcHi + APU_TRI	; ;; ;;;
 	sta $400B

@@ -203,32 +203,28 @@ ft_load_slide:
 .endif
 	cpx #CHAN_NOI
 
-	; FDS scratch write padding: guard $9000-9003
-	padjmp $8FFD, $9003, .defined(USE_ALL) && .defined(PACKAGE)
-
 	bne :++
 @Invert:
 	lda var_ch_Effect, x
 	cmp #EFF_SLIDE_UP
-
-	; FDS scratch write padding: guard $9000-$9003
-	padjmp $8FFC, $9003, .defined(USE_ALL) && .not .defined(PACKAGE)
-
 	beq :+
 
-	; FDS scratch write padding: guard $9010
-	padjmp $900D, $9010, .defined(USE_ALL) && .defined(PACKAGE)
-
 	lda #EFF_SLIDE_UP
+
+	; FDS scratch write padding: guard $9000-9003
+	padjmp $8FFB, $9003, .defined(USE_ALL) && .defined(PACKAGE)
+
 	sta var_ch_Effect, x
 :	lda #EFF_SLIDE_DOWN
+	sta var_ch_Effect, x
+
+	; FDS scratch write padding: guard $9000-$9003
+	padjmp $8FFB, $9003, .defined(USE_ALL) && .not .defined(PACKAGE)
+
+:
 
 	; FDS scratch write padding: guard $9010
-	padjmp $900D, $9010, .defined(USE_ALL) && .not .defined(PACKAGE)
-
-	sta var_ch_Effect, x
-:
-	jmp ft_jump_to_effect
+	jmppad {jmp ft_jump_to_effect}, $900C, $9010, .defined(USE_ALL) && .defined(PACKAGE)
 
 ; see CChannelHandler::CalculatePeriod()
 ft_calc_period:
@@ -236,12 +232,12 @@ ft_calc_period:
 	; Load period
 	lda var_ch_TimerPeriodLo, x
 	sta var_ch_PeriodCalcLo, x
+
+	; FDS scratch write padding: guard $9010
+	padjmp $900D, $9010, .defined(USE_ALL) && .not .defined(PACKAGE)
+
 	lda var_ch_TimerPeriodHi, x
 	sta var_ch_PeriodCalcHi, x
-
-	; FDS scratch write padding: guard $9030
-	padjmp $902A, $9030, .defined(USE_ALL) && .defined(PACKAGE)
-
 
 .if .defined(USE_VRC7)
 .if .defined(USE_LINEARPITCH)		;;; ;; ;
@@ -250,14 +246,18 @@ ft_calc_period:
 	bne :+
 .endif								; ;; ;;;
 	lda ft_channel_type, x
-
-	; FDS scratch write padding: guard $9030
-	padjmp $902D, $9030, .defined(USE_ALL) && .not .defined(PACKAGE)
-
 	cmp #CHAN_VRC7
 	bne :+
+
+	; FDS scratch write padding: guard $9030
+	padjmp $902B, $9030, .defined(USE_ALL) && .defined(PACKAGE)
+
 	lsr var_ch_PeriodCalcHi, x
 	ror var_ch_PeriodCalcLo, x
+
+	; FDS scratch write padding: guard $9030
+	padjmp $902B, $9030, .defined(USE_ALL) && .not .defined(PACKAGE)
+
 	lsr var_ch_PeriodCalcHi, x
 	ror var_ch_PeriodCalcLo, x
 :
