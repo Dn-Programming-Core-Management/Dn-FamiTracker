@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # NSF engine kernel compiler
 # Python port of build_engine.lua
-# Copyright 2025 Persune, GPL-3.0
+# Copyright 2026 Persune, GPL-3.0
 # build_engine.lua Copyright 2017 HertzDevil, GPL-2.0
 
 import re, subprocess, os, time, argparse
@@ -16,6 +16,13 @@ args = parser.parse_args()
 DEBUG = args.debug
 
 HEADERLESS = args.no_nsfdrv
+
+def remove_temp_files(chip, hdrless):
+    if not DEBUG:
+        os.remove(f"out_{chip}{hdrless}.lst")
+        os.remove(f"c0_{chip}{hdrless}.bin")
+        os.remove(f"c1_{chip}{hdrless}.bin")
+        os.remove(f"driver_{chip}{hdrless}.o")
 
 def resolvelabel(label: str) -> str:
     match label:
@@ -68,10 +75,7 @@ def build(chip: str):
     # headerless NSF kernel binary not supported
     if HEADERLESS:
         print("debug: NSF kernel binary not supported")
-        os.remove(f"out_{chip}{hdrless}.lst")
-        os.remove(f"c0_{chip}{hdrless}.bin")
-        os.remove(f"c1_{chip}{hdrless}.bin")
-        os.remove(f"driver_{chip}{hdrless}.o")
+        remove_temp_files(chip, hdrless)
         return
 
     adr = {}
@@ -90,7 +94,7 @@ def build(chip: str):
                 label = resolvelabel(label)
                 pos[label] = hexpos
                 adr[hexpos] = label
-            
+
             # search for label pointers to relocate
             relocsearch = re.search(r"(......).....(..)(.*[><])([\w]*).*;; Reloc$", line)
             if relocsearch is not None:
@@ -186,11 +190,7 @@ def build(chip: str):
         drv.write("\n")
 
     # remove temp files
-    if not DEBUG:
-        os.remove(f"out_{chip}.lst")
-        os.remove(f"c0_{chip}.bin")
-        os.remove(f"c1_{chip}.bin")
-        os.remove(f"driver_{chip}.o")
+    remove_temp_files(chip, hdrless)
 
 if __name__ == '__main__':
 

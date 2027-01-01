@@ -15,7 +15,9 @@ D.P.C.M. does not tolerate the use of large language models (LLMs) or artificial
 - **Do not** contribute LLM or AI-generated code to the project, whether copied or paraphrased.
 - **Do not** use LLMs or AI to generate commit messages, documentation, repository issues, or pull request descriptions, whether copied or paraphrased.
 
-Code analysis is however allowed, provided that **the contributor must be responsible** for thoroughly verifying any and every claim that the LLM / AI says about the codebase.
+Code analysis is however allowed, provided that **the contributor must be responsible** for thoroughly verifying any and every claim that the LLM says about the codebase. The contributor must write their own code and understand what it does, and how it behaves!
+
+This policy does not cover the libraries and dependencies that Dn-FamiTracker uses, as it would be unreasonable to vet every single external library that integrates AI-generated content into its codebase. It is much appreciated that any new library or utility integrated into Dn-FamiTracker minimizes or outright does not contain any AI-generated content.
 
 As of release Dn0.5.3, **no LLM-generated content** was committed in the development of Dn-FamiTracker, and especially in its lineage of program forks.
 
@@ -48,7 +50,7 @@ along with this program. If not, see https://www.gnu.org/licenses/.
 
 ## Dependencies and building
 
-To edit and/or build the source, you may use Visual Studio 2022, or alternatively, any IDE that supports CMake. You will need the following dependencies:
+To edit and/or build the source, you may use Visual Studio 2026, or alternatively, any IDE that supports CMake. You will need the following dependencies:
 
 - [HTML Help Workshop](https://docs.microsoft.com/en-us/previous-versions/windows/desktop/htmlhelp/microsoft-html-help-downloads) to build the manual.
 	- Note that HTML Help Workshop is no longer supported and thus no longer available to download on Microsoft's website.
@@ -57,7 +59,12 @@ To edit and/or build the source, you may use Visual Studio 2022, or alternativel
 	- Currently used for templated pages for the HTMLHelp manual.
 - [CC65 build tools](https://cc65.github.io/)
 	- Used for NSF driver compiling.
-	- Make sure `ld65` and `ca65` is available in environment path.
+	- Be sure to use the **latest snapshot**, after Git SHA `dbcfa910892b4e7f2213e8e0b7a272b11ad7f139`
+	- there are bugs interfering with builds in CC65's V2.19 release which was fixed:
+		- [CC65 PR #2863](https://github.com/cc65/cc65/pull/2863)
+		- [CC65 PR #2204](https://github.com/cc65/cc65/pull/2204)
+		- [CC65 PR #1694](https://github.com/cc65/cc65/pull/1694)
+	- Make sure `ld65` and `ca65` is available in the environment PATH.
 - For miscellaneous custom build scripts:
 	- [Python 3.10+](https://www.python.org/)
 - For any IDE that supports building via CMake:
@@ -69,14 +76,15 @@ To edit and/or build the source, you may use Visual Studio 2022, or alternativel
 	- These dependencies can be installed through the Visual Studio Installer:
 		- C++ MFC for latest v143 build tools (x86 & x64)
 		- C++ ATL for latest v143 build tools (x86 & x64)
-- For Visual Studio 2022:
+- For Visual Studio 2026:
 	- Windows Universal CRT SDK
 	- The **Desktop development with C++** workload, including:
-		- MSVC v143 - VS 2022 C++ x64/x86 build tools (latest version)
 		- C++ CMake tools for Windows
-		- C++ AddressSanitizer
-		- C++ ATL for latest v143 build tools (x86 & x64)
-		- C++ MFC for latest v143 build tools (x86 & x64)
+		- C++ v14.44 (17.14) ATL for v143 build tools (x86 & x64)
+		- C++ v14.44 (17.14) MFC for v143 build tools (x86 & x64)
+		- MSBuild
+		- MSVC AddressSanitizer
+		- MSVC v143 - VS 2022 C++ x64/x86 build tools (v14.44-17.14)
 		- Windows 11 SDK (10.0.26100.0)
 - Alternatively, you can install the components mentioned via the [provided .vsconfig file](Dn-FT_VS_Dependencies.vsconfig).
 

@@ -1,6 +1,6 @@
 /*
 ** Dn-FamiTracker - NES/Famicom sound tracker
-** Copyright (C) 2020-2025 D.P.C.M.
+** Copyright (C) 2020-2026 D.P.C.M.
 ** FamiTracker Copyright (C) 2005-2020 Jonathan Liss
 ** 0CC-FamiTracker Copyright (C) 2014-2018 HertzDevil
 **
@@ -287,19 +287,15 @@ CSoundGen::CSoundGen() :
 
 	// Initialize emulation/mixer objects
 	UseSurveyMix = false;
-	DeviceMixOffset.resize(CHIP_LEVEL_COUNT);
-	std::fill(DeviceMixOffset.begin(), DeviceMixOffset.end(), 0);
-	SurveyMixLevels.resize(CHIP_LEVEL_COUNT);
-	std::fill(SurveyMixLevels.begin(), SurveyMixLevels.end(), 0);
+	DeviceMixOffset.resize(CHIP_LEVEL_COUNT, 0);
+	SurveyMixLevels.resize(CHIP_LEVEL_COUNT, 0);
 	UseExtOPLL = false;
 	OPLLDefaultPatchSet = theApp.GetSettings()->Emulation.iVRC7Patch;
 
-	OPLLHardwarePatchBytes.resize(19 * 8);
-	std::fill(OPLLHardwarePatchBytes.begin(), OPLLHardwarePatchBytes.end(), 0);
+	OPLLHardwarePatchBytes.resize(19 * 8, 0);
 
-	OPLLHardwarePatchNames.resize(19);
-	std::fill(OPLLHardwarePatchNames.begin(), OPLLHardwarePatchNames.end(), "");
-	OPLLHardwarePatchNames.at(0) = "(custom instrument)";		// patch 0 must always be named "(custom instrument)"
+	OPLLHardwarePatchNames.resize(19, "");
+	OPLLHardwarePatchNames[0] = "(custom instrument)";		// patch 0 must always be named "(custom instrument)"
 }
 
 CSoundGen::~CSoundGen()
@@ -713,37 +709,50 @@ void CSoundGen::DocumentPropertiesChanged(CFamiTrackerDoc *pDocument)
 	SurveyMixLevels.at(CHIP_LEVEL_N163) = static_cast<int16_t>(pSettings->ChipLevels.iSurveyMixN163);
 	SurveyMixLevels.at(CHIP_LEVEL_S5B) = static_cast<int16_t>(pSettings->ChipLevels.iSurveyMixS5B);
 
+
+	// currently the method for determining whether to refresh settings
+	// is to compare SoundGen's state of the module vs FamiTrackerDoc's state
+	// if there is a mismatch, then we ResetAudioDevice() to sync
+	// TODO: there must be a better way to do this...
 	bool refreshsettings = false;
 
-	for (int i = 0; i < 8; i++)
-		refreshsettings |= DeviceMixOffset[i] != pDocument->GetLevelOffset(i);
+	refreshsettings |= N163Channels != pDocument->GetNamcoChannels();
 
-	refreshsettings |= UseSurveyMix != pDocument->GetSurveyMixCheck();
+	if (!refreshsettings)
+		for (int i = 0; i < 8; i++)
+			refreshsettings |= DeviceMixOffset[i] != pDocument->GetLevelOffset(i);
 
-	int PatchNum = pSettings->Emulation.iVRC7Patch;
 
-	refreshsettings |= OPLLDefaultPatchSet != PatchNum;
+	if (!refreshsettings)
+		refreshsettings |= UseSurveyMix != pDocument->GetSurveyMixCheck();
 
-	if (UseExtOPLL)
-		for (int i = 0; i < 19; i++) {
-			for (int j = 0; j < 8; j++)
-				refreshsettings |= OPLLHardwarePatchBytes.at((8 * i) + j) != pDocument->GetOPLLPatchByte((8 * i) + j);
-			refreshsettings |= OPLLHardwarePatchNames.at(i) != pDocument->GetOPLLPatchName(i);
-		}
-	else
-		for (int i = 0; i < 19; ++i) {
-			for (int j = 0; j < 8; ++j)
-				refreshsettings |= OPLLHardwarePatchBytes.at((8 * i) + j) != CAPU::OPLL_DEFAULT_PATCHES[OPLLDefaultPatchSet][(8 * i) + j];
-			// Set OPLL patch names
-			if (OPLLDefaultPatchSet <= 6)
-				refreshsettings |= OPLLHardwarePatchNames.at(i) != CAPU::OPLL_PATCHNAME_VRC7[i];
-			else if (OPLLDefaultPatchSet == 7)
-				refreshsettings |= OPLLHardwarePatchNames.at(i) != CAPU::OPLL_PATCHNAME_YM2413[i];
-			else if (OPLLDefaultPatchSet == 8)
-				refreshsettings |= OPLLHardwarePatchNames.at(i) != CAPU::OPLL_PATCHNAME_YMF281B[i];
-		}
 
-	refreshsettings |= UseExtOPLL != pDocument->GetExternalOPLLChipCheck();
+	if (!refreshsettings) {
+		refreshsettings |= OPLLDefaultPatchSet != pSettings->Emulation.iVRC7Patch;
+	}
+
+	if (!refreshsettings)
+		if (UseExtOPLL)
+			for (int i = 0; i < 19; i++) {
+				for (int j = 0; j < 8; j++)
+					refreshsettings |= OPLLHardwarePatchBytes.at((8 * i) + j) != pDocument->GetOPLLPatchByte((8 * i) + j);
+				refreshsettings |= OPLLHardwarePatchNames.at(i) != pDocument->GetOPLLPatchName(i);
+			}
+		else
+			for (int i = 0; i < 19; ++i) {
+				for (int j = 0; j < 8; ++j)
+					refreshsettings |= OPLLHardwarePatchBytes.at((8 * i) + j) != CAPU::OPLL_DEFAULT_PATCHES[OPLLDefaultPatchSet][(8 * i) + j];
+				// Set OPLL patch names
+				if (OPLLDefaultPatchSet <= 6)
+					refreshsettings |= OPLLHardwarePatchNames.at(i) != CAPU::OPLL_PATCHNAME_VRC7[i];
+				else if (OPLLDefaultPatchSet == 7)
+					refreshsettings |= OPLLHardwarePatchNames.at(i) != CAPU::OPLL_PATCHNAME_YM2413[i];
+				else if (OPLLDefaultPatchSet == 8)
+					refreshsettings |= OPLLHardwarePatchNames.at(i) != CAPU::OPLL_PATCHNAME_YMF281B[i];
+			}
+
+	if (!refreshsettings)
+		refreshsettings |= UseExtOPLL != pDocument->GetExternalOPLLChipCheck();
 
 	if (refreshsettings) {
 		// Player thread calls OnLoadSettings() which calls ResetAudioDevice()
@@ -1034,6 +1043,8 @@ bool CSoundGen::ResetAudioDevice()
 		m_pResampleInBuffer = std::make_unique<float[]>(inputBufferSize);
 	}
 
+	N163Channels = m_pDocument->GetNamcoChannels();
+
 	for (int i = 0; i < CHIP_LEVEL_COUNT; ++i)
 		DeviceMixOffset[i] = m_pDocument->GetLevelOffset(i);
 
@@ -1041,7 +1052,7 @@ bool CSoundGen::ResetAudioDevice()
 
 	OPLLDefaultPatchSet = pSettings->Emulation.iVRC7Patch;
 
-	assert(OPLLDefaultPatchSet <= CAPU::OPLL_TONE_NUM);
+	assert(OPLLDefaultPatchSet <= PATCH_COUNT);
 
 	{
 		UseExtOPLL = m_pDocument->GetExternalOPLLChipCheck();
@@ -1077,7 +1088,8 @@ bool CSoundGen::ResetAudioDevice()
 			UseSurveyMix,
 			pSettings->Emulation.iFDSLowpass,
 			pSettings->Emulation.iN163Lowpass,
-			DeviceMixOffset
+			DeviceMixOffset,
+			N163Channels
 		);
 
 		if (UseSurveyMix) {
@@ -2120,11 +2132,21 @@ stDPCMState CSoundGen::GetDPCMState() const
 	return State;
 }
 
-int CSoundGen::GetChannelVolume(int Channel) const
+
+double CSoundGen::GetChannelVolume(int Channel) const
 {
-	if (!m_pChannels[Channel])
+	// I'm guessing Hertz added this as a helper function for the pattern
+	// editor register view, specifically the volume-frequency visualizer
+	// at SHA bd0c02860a6ac36d5f4f5f21857d5ee689ca26fc.
+	// This ended up not being used, but I'm repurposing it to return the
+	// raw channel level from ChannelLevelState.
+	//
+	// TODO: CTrackerChannel also retrieves the volume meter state but only after
+	// it's quantized to 15 levels. Should we unify them?
+	// - Persune
+	if (!m_pAPU)
 		return 0;
-	return m_pChannels[Channel]->GetChannelVolume();
+	return m_pAPU->GetVolAbs(Channel);
 }
 
 void CSoundGen::PlayNote(int Channel, stChanNote *NoteData, int EffColumns)
@@ -2203,6 +2225,11 @@ void CSoundGen::EvaluateGlobalEffects(stChanNote *NoteData, int EffColumns)
 		NoteData->EffNumber[i] = EF_NONE;
 		NoteData->EffParam[i] = 0;
 	}
+}
+
+void CSoundGen::TickChannelMeters()
+{
+	m_pAPU->TickChannelMeters();
 }
 
 // File rendering functions
@@ -2560,7 +2587,9 @@ void CSoundGen::PlayChannelNotes()
 		m_pChannels[Index]->SetPitch(Pitch);
 
 		// Update volume meters
-		m_pTrackerChannels[Index]->SetVolumeMeter(m_pAPU->GetVol(m_pTrackerChannels[Index]->GetID()));
+		m_pTrackerChannels[Index]->SetVolumeMeter(
+			int(m_pAPU->GetVol(m_pTrackerChannels[Index]->GetID()) * 0xF)
+		);
 	}
 
 	// Instrument sequence visualization

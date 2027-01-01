@@ -1,6 +1,6 @@
 /*
 ** Dn-FamiTracker - NES/Famicom sound tracker
-** Copyright (C) 2020-2025 D.P.C.M.
+** Copyright (C) 2020-2026 D.P.C.M.
 ** FamiTracker Copyright (C) 2005-2020 Jonathan Liss
 ** 0CC-FamiTracker Copyright (C) 2014-2018 HertzDevil
 **
@@ -570,9 +570,10 @@ private:
 	unsigned int	m_iPlaybackRateType;						// Playback rate type, 0 = default, 1 = custom, 2 = video
 
 	// Emulation properties
-	bool			m_bUseExternalOPLLChip;						// !! !! User-defined hardware patch set for OPLL
-	uint8_t			m_iOPLLPatchBytes[19 * 8];
-	std::string		m_strOPLLPatchNames[19];
+	bool			m_bUseExternalOPLLChip;						// !! !! VRC7 variant device type
+	uint8_t			m_iOPLLPatchBytes[19 * 8];					// !! !! OPLL patchset data
+	std::string		m_strOPLLPatchNames[19];					// !! !! OPLL patchset names
+	// see https://www.nesdev.org/wiki/NSFe#VRC7 for details on OPLL emu settings.
 
 	// JSON Optional properties
 	int16_t			m_iDeviceLevelOffset[8];					// !! !! Device level offsets, described in centibels

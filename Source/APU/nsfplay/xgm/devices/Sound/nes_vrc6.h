@@ -50,6 +50,7 @@ namespace xgm
     virtual void SetStereoMix (int trk, xgm::INT16 mixl, xgm::INT16 mixr);
     virtual ITrackInfo *GetTrackInfo(int trk);
     virtual double GetFreq(int Channel) const;
+    UINT32 ClocksUntilLevelChange() override;
   };
 
 }

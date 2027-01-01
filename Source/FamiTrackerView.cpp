@@ -1,6 +1,6 @@
 /*
 ** Dn-FamiTracker - NES/Famicom sound tracker
-** Copyright (C) 2020-2025 D.P.C.M.
+** Copyright (C) 2020-2026 D.P.C.M.
 ** FamiTracker Copyright (C) 2005-2020 Jonathan Liss
 ** 0CC-FamiTracker Copyright (C) 2014-2018 HertzDevil
 **
@@ -461,6 +461,11 @@ void CFamiTrackerView::UpdateMeters()
 
 		CDC* pDC = GetDC();
 		if (pDC && pDC->m_hDC) {
+			// TODO: when we call this here, occasionally the regview notebars flicker.
+			// This needs to be investigated but it smells like another interthread data race.
+			// For now, we wait for one NTSC frame to elapse and then update the meters inside
+			// CAPU.
+			//theApp.GetSoundGenerator()->TickChannelMeters();
 			m_pPatternEditor->DrawMeters(pDC);
 			ReleaseDC(pDC);
 		}

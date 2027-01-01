@@ -1,4 +1,5 @@
 #include "nes_vrc6.h"
+#include "nsfplay_math.h"
 
 namespace xgm
 {
@@ -263,5 +264,30 @@ namespace xgm
       }
       // saw frequency
       return freq2[Channel] ? clock / 14 / (freq2[Channel] + 1) : 0;
+  }
+
+
+  UINT32 NES_VRC6::ClocksUntilLevelChange()
+  {
+    UINT32 out = 1 << 24;
+
+    auto check_level_change = [this](size_t sqr, auto &out) {
+      if (!halt && enable[sqr] && !gate[sqr] && volume[sqr] > 0) {
+        // TODO: optimize by considering the duty cycle and the output phase
+        out = std::min(out, value_or(freq2[sqr]-counter[sqr], freq2[sqr]+1));
+      }
+    };
+
+    auto check_level_change_saw = [this](auto &out) {
+      if (!halt && enable[2] && volume[2] > 0) {
+          out = std::min(out, value_or((freq2[2] - counter[2]), freq2[2]+1));
+          // TODO: calculate clocks until accumulator shift
+      }
+    };
+
+    check_level_change(0, out);
+    check_level_change(1, out);
+    check_level_change_saw(out);
+    return out;
   }
 }                               // namespace

@@ -47,9 +47,11 @@ version.
 	- Used under an
 	  [informal license](https://github.com/bbbradsmith/nsfplay/blob/master/readme.txt).
 - VRC7/OPLL sound emulator from
-  [emu2413](https://github.com/digital-sound-antiques/emu2413) v1.5.9
-	- Copyright (C) 2001-2022 Mitsutaka Okazaki
-	- Licensed under the [MIT license](https://mit-license.org/).
+- [Nuked-OPLL](https://github.com/nukeykt/Nuked-OPLL) v1.0.2
+	- Copyright (C) 2019-2023 Nuke.YKT
+	- Licensed under
+	  [GPLv2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html), or any
+	  later version.
 - Sunsoft 5B PSG sound emulator from
   [emu2149](https://github.com/digital-sound-antiques/emu2149) v1.42
 	- Copyright (C) 2001-2022 Mitsutaka Okazaki
