@@ -1,6 +1,6 @@
 /*
 ** Dn-FamiTracker - NES/Famicom sound tracker
-** Copyright (C) 2020-2025 D.P.C.M.
+** Copyright (C) 2020-2027 D.P.C.M.
 ** FamiTracker Copyright (C) 2005-2020 Jonathan Liss
 ** 0CC-FamiTracker Copyright (C) 2014-2018 HertzDevil
 **
@@ -25,6 +25,9 @@
 #include "Settings.h"
 #include <algorithm>  // std::clamp
 #include <iterator>  // std::size
+
+// parallel arrays are said to be evil. How can we exorcise this?
+// TODO: convert CConfigVersion::VERSION_TEXT, CConfigVersion::MAX_EFFECT_INDEX into stVerInfo type
 
 const CString CConfigVersion::VERSION_TEXT[] = {
 	_T("FamiTracker 0.2.2"),
@@ -52,9 +55,13 @@ const CString CConfigVersion::VERSION_TEXT[] = {
 	_T("0CC-FamiTracker 0.3.9"),
 	_T("0CC-FamiTracker 0.3.10"),
 	_T("0CC-FamiTracker 0.3.11"),				// BOOKMARKS
-	_T("0CC-FamiTracker 0.3.12 - 0.3.14.0"),
-	// TODO: add the rest
-	_T("Current version"),						// PARAMS_EXTRA
+	_T("0CC-FamiTracker 0.3.12 - 0.3.14.1"),
+	_T("0CC-FamiTracker 0.3.14.2"),						// PARAMS_EXTRA
+	_T("0CC-FamiTracker 0.3.14.3 - Dn-FamiTracker j0.5.3"),	// Tuning in PARAMS_EXTRA
+	_T("Dn-FamiTracker j0.6.0a"),	// EF_PHASE_RESET
+	_T("Dn-FamiTracker Dn0.3.0.0 - Dn0.4.0.1"),	// EF_HARMONIC
+	_T("Dn-FamiTracker Dn0.5.0.0"),	// EF_TARGET_VOLUME_SLIDE,  effect order borked
+	_T("Current version"),		// TUNING, effect order fixed
 };
 
 const effect_t CConfigVersion::MAX_EFFECT_INDEX[] = {
@@ -84,19 +91,78 @@ const effect_t CConfigVersion::MAX_EFFECT_INDEX[] = {
 	EF_FDS_VOLUME,			// 0CC 0.3.10
 	EF_FDS_VOLUME,
 	EF_FDS_MOD_BIAS,		// 0CC 0.3.12
-	EF_FDS_MOD_BIAS,
+	EF_FDS_MOD_BIAS,		// 0CC 0.3.14.2
+	EF_FDS_MOD_BIAS,		// 0CC 0.3.14.3
+	EF_PHASE_RESET,		// j0.6.0a
+	EF_HARMONIC,		// Dn0.3.0.0
+	EF_TARGET_VOLUME_SLIDE,		// Dn0.5.0.0
+	EF_TARGET_VOLUME_SLIDE,		// Dn0.5.0.1+
 };
 
 const stVerInfo CConfigVersion::VERSION_INFO[] = {
-	{_T("FamiTracker 0.2.2"),                 EF_SWEEPDOWN,     0x0200, 0, {1, 1, 0, 1, 1, 1, 1, 1}},
-	{_T("FamiTracker 0.2.4"),                 EF_TREMOLO,       0x0201, 0, {1, 1, 1, 1, 1, 1, 1, 1}},
-	{_T("FamiTracker 0.2.5"),                 EF_PITCH,         0x0203, 0, {1, 1, 1, 1, 2, 1, 1, 1}},
-	{_T("FamiTracker 0.2.6"),                 EF_DAC,           0x0203, 0, {2, 1, 2, 2, 2, 2, 2, 1}},
-	{_T("FamiTracker 0.2.7"),                 EF_SAMPLE_OFFSET, 0x0300, 0, {2, 1, 2, 2, 3, 3, 3, 1}},
-	{_T("FamiTracker 0.2.9 - 0.3.0"),         EF_VOLUME_SLIDE,  0x0300, 0, {2, 1, 2, 2, 3, 3, 3, 1, 1}},
-	{_T("FamiTracker 0.3.0 re-release"),      EF_VOLUME_SLIDE,  0x0410, 1, {2, 1, 2, 2, 4, 3, 3, 1, 1}},
-	{_T("FamiTracker 0.3.5 beta 0"),          EF_RETRIGGER,     0x0420, 0, {3, 1, 2, 2, 4, 3, 3, 1, 1}},
-	{_T("FamiTracker 0.3.5"),                 EF_RETRIGGER,     0x0420, 0, {3, 1, 2, 2, 5, 3, 3, 1, 5}},
+	{
+		_T("FamiTracker 0.2.2"),
+		EF_SWEEPDOWN,
+		0x0200,
+		0,
+		{1, 1, 0, 1, 1, 1, 1, 1}
+	},
+	{
+		_T("FamiTracker 0.2.4"),
+		EF_TREMOLO,
+		0x0201,
+		0,
+		{1, 1, 1, 1, 1, 1, 1, 1}
+	},
+	{
+		_T("FamiTracker 0.2.5"),
+		EF_PITCH,
+		0x0203,
+		0,
+		{1, 1, 1, 1, 2, 1, 1, 1}
+	},
+	{
+		_T("FamiTracker 0.2.6"),
+		EF_DAC,
+		0x0203,
+		0,
+		{2, 1, 2, 2, 2, 2, 2, 1}
+	},
+	{
+		_T("FamiTracker 0.2.7"),
+		EF_SAMPLE_OFFSET,
+		0x0300,
+		0,
+		{2, 1, 2, 2, 3, 3, 3, 1}
+	},
+	{
+		_T("FamiTracker 0.2.9 - 0.3.0"),
+		EF_VOLUME_SLIDE,
+		0x0300,
+		0,
+		{2, 1, 2, 2, 3, 3, 3, 1, 1}
+	},
+	{
+		_T("FamiTracker 0.3.0 re-release"),
+		EF_VOLUME_SLIDE,
+		0x0410,
+		1,
+		{2, 1, 2, 2, 4, 3, 3, 1, 1}
+	},
+	{
+		_T("FamiTracker 0.3.5 beta 0"),
+		EF_RETRIGGER,
+		0x0420,
+		0,
+		{3, 1, 2, 2, 4, 3, 3, 1, 1}
+	},
+	{
+		_T("FamiTracker 0.3.5"),
+		EF_RETRIGGER,
+		0x0420,
+		0,
+		{3, 1, 2, 2, 5, 3, 3, 1, 5}
+	},
 };
 
 const CString MODULE_ERROR_DESC[] = {

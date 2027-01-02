@@ -1,6 +1,6 @@
 /*
 ** Dn-FamiTracker - NES/Famicom sound tracker
-** Copyright (C) 2020-2025 D.P.C.M.
+** Copyright (C) 2020-2027 D.P.C.M.
 ** FamiTracker Copyright (C) 2005-2020 Jonathan Liss
 ** 0CC-FamiTracker Copyright (C) 2014-2018 HertzDevil
 **
@@ -40,6 +40,9 @@ enum ft_block_t {
 	BLK_GROOVES,
 	BLK_BOOKMARKS,
 	BLK_PARAMS_EXTRA,
+	BLK_TUNING,
+	BLK_JSON,
+	BLK_EMU,
 	BLK_COUNT
 };
 

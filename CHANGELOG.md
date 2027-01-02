@@ -4,13 +4,13 @@ Change Log
 
 Written by D.P.C.M.
 
-Version 0.5.3.9
+Version 0.6.0
 
-Last updated: 2026-12-28
+Last updated: 2027-01-02
 
 ---
 
-## Unreleased - 2026-12-28
+## Dn0.6.0 - 2027-01-02
 
 ### Breaking changes
 
@@ -20,32 +20,31 @@ Last updated: 2026-12-28
 
 - Update MMC5, VRC6, and S5B emulation cores (@eulyderg #417)
 - Add LLM / AI usage policy (@Gumball2415 #437)
-- Replace VRC7/OPLL core with Nuked-OPLL (@Gumball2415 #321 #435)
+- Replace VRC7/OPLL core with Nuked-OPLL (@Gumball2415 #321 #437)
+- Implement dbFS scaled volume meters for VRC7 and S5B (@Gumball2415 #437)
 
 ### Improvements
 
 - Allow copying entire channel row at cursor with no selection (@henrikvilhelmberglund #385)
 - Add color and font appearance setting for channel header (@Nemo55aa #413 #409)
+- Replace the old CSoundChip, CChannel, and 2A03Chan classes (@Gumball2415 @eulyderg #29 #417)
 - Rename CSoundChip2 to deprecate the old CSoundChip (@eulyderg #417)
 - Port S5B to new CSoundChip and emu2149 emulation core (@Gumball2415 @eulyderg #323 #417)
 - Port MMC5 to new CSoundChip and NSFPlay emulation core (@Gumball2415 @eulyderg #324 #417)
 	- MMC5 also now has proper nonlinear mixing.
 - Port VRC6 to new CSoundChip and NSFPlay emulation core (@Gumball2415 @eulyderg #325 #417)
-	- VRC6 sawtooth volume meter reads the register value rather than the actual output, the only practical difference being that the meter now displays volume level 1 correctly.
 - Refactor NSF driver VRC7 Fnum/Bnum division routine (@Gumball2415 #437)
 - Fix NSF driver linear / length counter handling (@TakuikaNinja @Gumball2415 #235 #437)
 - Affect N163 mixing on mixer/emulation state change instead of per-clock (@Gumball2415 #437)
 - Use raw channel output for register view note visualization (@Gumball2415 #437)
-- Implement dbFS scaled volume meters for VRC7 and S5B (@Gumball2415 #437)
 
 ### Bug fixes
 
-- Replace the old CSoundChip, CChannel, and 2A03Chan classes (@Gumball2415 @eulyderg #29 #417)
+- Fix rounding errors in Blip_Synth volume (@nyanpasu64 @Gumball2415 #417, #437)
 - Update channel volume meters every NTSC NES frame (@nyanpasu64 @Gumball2415 #29 #437)
 - Implement two-way pattern error validation (@Gumball2415 #165 #437)
 - Pre-initialize driver-owned variables (@MrSaturnBoing @Gumball2415 #420 #437)
 - Refactor triangle channel linear / length counter handling (@Gumball2415 #437)
-- Refactor Blip_Synth DC drift fix (@nyanpasu64 @Gumball2415 #437)
 - Fix expansion audio mix calibration to match legacy / survey levels (@Gumball2415 #437)
 
 ### Internal
@@ -763,7 +762,7 @@ Bugfixes:
 
 - Save TXT export path properly.
 - Fix color scheme import.
- 
+
 See https://ci.appveyor.com/project/nyanpasu64/0cc-famitracker/history for dev builds.
 
 
@@ -2062,7 +2061,7 @@ Fixed beta bugs: (ocurred only in earlier betas)
  - Volume of channels will be rounded of to 1 instead of 0.
  - DPCM delay works in the tracker.
  - Fixed a problem that caused 8-bit wave files to fail when imported to DPCM.
- - Fixed the crash problem when using samples too long. 
+ - Fixed the crash problem when using samples too long.
  - Added a value gradients option for the volume column.
  - Paste works when edit mode is off.
  - Changed the noise channel to display frequencies instead of useless notes.

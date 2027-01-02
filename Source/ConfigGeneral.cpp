@@ -1,6 +1,6 @@
 /*
 ** Dn-FamiTracker - NES/Famicom sound tracker
-** Copyright (C) 2020-2025 D.P.C.M.
+** Copyright (C) 2020-2027 D.P.C.M.
 ** FamiTracker Copyright (C) 2005-2020 Jonathan Liss
 ** 0CC-FamiTracker Copyright (C) 2014-2018 HertzDevil
 **
@@ -41,7 +41,7 @@ const CString CConfigGeneral::CONFIG_STR[] = {		// // //
 	_T("Wrap cursor"),
 	_T("Wrap across frames"),
 	_T("Free cursor edit"),
-	_T("Preview wave-files"),
+	_T("Preview wave files"),
 	_T("Key repeat"),
 	_T("Show row numbers in hex"),
 	_T("Preview next/previous frames"),
@@ -138,7 +138,7 @@ BOOL CConfigGeneral::OnApply()
 	BOOL Trans;
 
 	m_iPageStepSize = GetDlgItemInt(IDC_PAGELENGTH, &Trans, FALSE);
-	
+
 	if (Trans == FALSE)
 		m_iPageStepSize = 4;
 	else if (m_iPageStepSize > 256 /*MAX_PATTERN_LENGTH*/)
@@ -173,7 +173,7 @@ BOOL CConfigGeneral::OnApply()
 	theApp.GetSettings()->General.bHexKeypad		= m_bHexKeypad;
 	theApp.GetSettings()->General.bMultiFrameSel	= m_bMultiFrameSel;
 	theApp.GetSettings()->General.bCheckVersion		= m_bCheckVersion;
-	
+
 	theApp.GetSettings()->Keys.iKeyNoteCut			= m_iKeyNoteCut;
 	theApp.GetSettings()->Keys.iKeyNoteRelease		= m_iKeyNoteRelease;
 	theApp.GetSettings()->Keys.iKeyClear			= m_iKeyClear;
@@ -216,9 +216,9 @@ BOOL CConfigGeneral::OnInitDialog()
 	m_bMultiFrameSel	= theApp.GetSettings()->General.bMultiFrameSel;
 	m_bCheckVersion		= theApp.GetSettings()->General.bCheckVersion;
 
-	m_iKeyNoteCut		= theApp.GetSettings()->Keys.iKeyNoteCut; 
-	m_iKeyNoteRelease	= theApp.GetSettings()->Keys.iKeyNoteRelease; 
-	m_iKeyClear			= theApp.GetSettings()->Keys.iKeyClear; 
+	m_iKeyNoteCut		= theApp.GetSettings()->Keys.iKeyNoteCut;
+	m_iKeyNoteRelease	= theApp.GetSettings()->Keys.iKeyNoteRelease;
+	m_iKeyClear			= theApp.GetSettings()->Keys.iKeyClear;
 	m_iKeyRepeat		= theApp.GetSettings()->Keys.iKeyRepeat;
 	m_iKeyEchoBuffer	= theApp.GetSettings()->Keys.iKeyEchoBuffer;		// // //
 
@@ -351,13 +351,13 @@ void CConfigGeneral::OnLvnItemchangedConfigList(NMHDR *pNMHDR, LRESULT *pResult)
 		&CConfigGeneral::m_bMultiFrameSel,
 		&CConfigGeneral::m_bCheckVersion,
 	};
-	
+
 	if (pNMLV->uChanged & LVIF_STATE) {
 		if (pNMLV->uNewState & LVNI_SELECTED || pNMLV->uNewState & 0x3000) {
 			CString str;
 			str.Format(_T("Description: %s"), CONFIG_DESC[pNMLV->iItem]);
 			SetDlgItemText(IDC_EDIT_CONFIG_DESC, str);
-			
+
 			if (pNMLV->iItem >= 0 && pNMLV->iItem < SETTINGS_BOOL_COUNT)
 				pList->SetItemState(pNMLV->iItem, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
 		}

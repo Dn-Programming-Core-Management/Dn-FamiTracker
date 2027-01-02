@@ -9,6 +9,7 @@ listing out things to do so i won't forget to do them -persune
 	- [LICENSE.md](../LICENSE.md)
 	- [README.md](../README.md)
 	- [Dn-FamiTracker.rc](../Dn-FamiTracker.rc)
+		- both `VS_VERSION_INFO VERSIONINFO` and `IDD_ABOUTBOX DIALOGEX`
 - [ ] Edit every file with version info:`
 	- [version.h](../version.h)
 		- [Dn-FamiTracker.rc](../Dn-FamiTracker.rc) gets its version constants from here through a build script

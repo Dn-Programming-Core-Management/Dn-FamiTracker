@@ -8,7 +8,7 @@ version.
 
 ```text
 Dn-FamiTracker - NES/Famicom sound tracker
-Copyright (C) 2020-2026 D.P.C.M.
+Copyright (C) 2020-2027 D.P.C.M.
 FamiTracker Copyright (C) 2005-2020 Jonathan Liss
 0CC-FamiTracker Copyright (C) 2014-2018 HertzDevil
 
@@ -82,4 +82,4 @@ version.
 ## NSF driver source code
 
 Dn-FT NSF driver modifications are under [MIT-0](LICENSE-MIT-0.txt). More details can be found
-[in the NSF driver source's license](https://github.com/Dn-Programming-Core-Management/Dn-FamiTracker/blob/main/Source/drivers/asm/LICENSE.md).
+[in the NSF driver source's license](Source/drivers/asm/LICENSE.md).
