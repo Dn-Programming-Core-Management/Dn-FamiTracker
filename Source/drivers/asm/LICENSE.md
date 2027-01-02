@@ -1,5 +1,5 @@
 ```text
-Dn-FamiTracker NSF Driver Copyright (C) 2020-2026 D.P.C.M.
+Dn-FamiTracker NSF Driver Copyright (C) 2020-2027 D.P.C.M.
 0CC-FamiTracker NSF Driver Copyright (C) 2014-2018 HertzDevil
 FamiTracker NSF music driver Copyright (C) 2005-2015 Jonathan Liss
 ```

@@ -1,6 +1,6 @@
 /*
 ** Dn-FamiTracker - NES/Famicom sound tracker
-** Copyright (C) 2020-2026 D.P.C.M.
+** Copyright (C) 2020-2027 D.P.C.M.
 ** FamiTracker Copyright (C) 2005-2020 Jonathan Liss
 ** 0CC-FamiTracker Copyright (C) 2014-2018 HertzDevil
 **
@@ -27,12 +27,12 @@
 
 
 // Define this for beta builds
-#define WIP
+// #define WIP
 
 
 #define VERSION_API  0
-#define VERSION_MAJ  5
-#define VERSION_MIN  3
+#define VERSION_MAJ  6
+#define VERSION_MIN  0
 
 #if defined(WIP)
 	#define VERSION_BLD  9

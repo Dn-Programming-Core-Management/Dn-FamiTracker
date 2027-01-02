@@ -4,13 +4,13 @@ Change Log
 
 Written by D.P.C.M.
 
-Version 0.5.3.9
+Version 0.6.0
 
-Last updated: 2027-01-01
+Last updated: 2027-01-02
 
 ---
 
-## Unreleased - 2027-01-01
+## Dn0.6.0 - 2027-01-02
 
 ### Breaking changes
 
@@ -21,11 +21,13 @@ Last updated: 2027-01-01
 - Update MMC5, VRC6, and S5B emulation cores (@eulyderg #417)
 - Add LLM / AI usage policy (@Gumball2415 #437)
 - Replace VRC7/OPLL core with Nuked-OPLL (@Gumball2415 #321 #437)
+- Implement dbFS scaled volume meters for VRC7 and S5B (@Gumball2415 #437)
 
 ### Improvements
 
 - Allow copying entire channel row at cursor with no selection (@henrikvilhelmberglund #385)
 - Add color and font appearance setting for channel header (@Nemo55aa #413 #409)
+- Replace the old CSoundChip, CChannel, and 2A03Chan classes (@Gumball2415 @eulyderg #29 #417)
 - Rename CSoundChip2 to deprecate the old CSoundChip (@eulyderg #417)
 - Port S5B to new CSoundChip and emu2149 emulation core (@Gumball2415 @eulyderg #323 #417)
 - Port MMC5 to new CSoundChip and NSFPlay emulation core (@Gumball2415 @eulyderg #324 #417)
@@ -35,16 +37,14 @@ Last updated: 2027-01-01
 - Fix NSF driver linear / length counter handling (@TakuikaNinja @Gumball2415 #235 #437)
 - Affect N163 mixing on mixer/emulation state change instead of per-clock (@Gumball2415 #437)
 - Use raw channel output for register view note visualization (@Gumball2415 #437)
-- Implement dbFS scaled volume meters for VRC7 and S5B (@Gumball2415 #437)
 
 ### Bug fixes
 
-- Replace the old CSoundChip, CChannel, and 2A03Chan classes (@Gumball2415 @eulyderg #29 #417)
+- Fix rounding errors in Blip_Synth volume (@nyanpasu64 @Gumball2415 #417, #437)
 - Update channel volume meters every NTSC NES frame (@nyanpasu64 @Gumball2415 #29 #437)
 - Implement two-way pattern error validation (@Gumball2415 #165 #437)
 - Pre-initialize driver-owned variables (@MrSaturnBoing @Gumball2415 #420 #437)
 - Refactor triangle channel linear / length counter handling (@Gumball2415 #437)
-- Refactor Blip_Synth DC drift fix (@nyanpasu64 @Gumball2415 #437)
 - Fix expansion audio mix calibration to match legacy / survey levels (@Gumball2415 #437)
 
 ### Internal
